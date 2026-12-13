@@ -40,6 +40,7 @@
             --header-text: #f7f3e8;  /* header text — off-white, less warm than the panel */
             --line: 1.35;
             --paragraph-gap: 0.5rem;
+            --ink-blue: #1e3a8a;     /* the header outline and footer blue */
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -126,19 +127,25 @@
                 0.0625rem 0.0625rem 0 #1e3a8a;
             white-space: nowrap;
         }
+        /* Page buttons share the "Show me" look: blue pill when active, outlined otherwise */
         .nav-link {
+            display: inline-block;
             font-weight: 500;
-            padding: 0.5rem 0.75rem;
-            border-radius: 0.375rem;
-            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
-            font-size: 1.0rem;
+            font-size: 1.25rem;
+            padding: 0.4rem 1.2rem;
+            border-radius: 999px;
+            border: 1px solid rgba(247, 243, 232, 0.4);
+            transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1), background-color 0.2s, border-color 0.2s, box-shadow 0.25s;
         }
         .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.07);
+            border-color: var(--header-text);
             color: var(--header-text);
         }
         .active-nav-link {
-            background-color: rgba(255, 255, 255, 0.3);
+            background-color: var(--ink-blue);
+            border-color: var(--ink-blue);
+            box-shadow: 0 0.4rem 1.1rem rgba(30, 58, 138, 0.55);
             color: var(--header-text);
         }
 
@@ -174,16 +181,20 @@
             flex: 0 0 auto;
             text-align: left;
         }
-        .examples {
-            font-size: 0.85rem;          /* the surrounding text is 1.125rem */
+        .home-text {
+            font-size: 1.4rem;
+            line-height: 1.4;
+        }
+        /* Latin Modern Math has one weight, so bold is drawn with a thin outline of the text color */
+        .emphasis {
+            font-weight: inherit;
+            -webkit-text-stroke: 0.03em currentColor;
+        }
+        .home-gap {
+            height: 1.96rem;   /* one blank line at 1.4rem type */
         }
         .paragraph-gap {
             height: var(--paragraph-gap);
-        }
-        /* One blank line under the examples, same as the old <br><br> */
-        .under-examples {
-            margin-top: calc(1.125rem * var(--line));
-            text-align: center;
         }
         .image-and-caption-container {
             width: var(--image-width);
@@ -218,9 +229,337 @@
             margin-bottom: 1rem;
             text-align: left;
         }
+        .publications-text {
+            font-size: 1.2rem;
+            line-height: 1.45;
+        }
         .publication-entry a {
             overflow-wrap: anywhere;
         }
+
+        /* Home: the bouncing "Show me" button. The wrapper bounces so the button can still scale on hover. */
+        .show-me-row {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        .show-me-bounce {
+            display: inline-block;
+            animation: show-me-bounce 2.6s cubic-bezier(.28, .84, .42, 1) infinite;
+        }
+        .show-me {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: inherit;
+            font-size: 1.45rem;
+            color: var(--header-text);
+            background: var(--ink-blue);
+            border: none;
+            border-radius: 999px;
+            padding: 0.7rem 1.7rem;
+            cursor: pointer;
+            box-shadow: 0 0.5rem 1.25rem rgba(30, 58, 138, 0.35);
+            transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1), background-color 0.2s, box-shadow 0.25s;
+        }
+        .show-me::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            border: 2px solid var(--ink-blue);
+            animation: show-me-ring 2.6s ease-out infinite;
+            pointer-events: none;
+        }
+        .show-me-arrow {
+            display: inline-block;
+            animation: show-me-nudge 1.3s ease-in-out infinite;
+        }
+        .show-me:hover {
+            transform: scale(1.08);
+            background: #2747a8;
+            box-shadow: 0 0.75rem 1.75rem rgba(30, 58, 138, 0.45);
+        }
+        .show-me:active { transform: scale(0.96); }
+        @keyframes show-me-bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+            40%, 43% { transform: translateY(-12px); }
+            70% { transform: translateY(-6px); }
+            90% { transform: translateY(-2px); }
+        }
+        @keyframes show-me-ring {
+            0% { transform: scale(1); opacity: 0.55; }
+            70%, 100% { transform: scale(1.25, 1.6); opacity: 0; }
+        }
+        @keyframes show-me-nudge {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .show-me-bounce, .show-me::after, .show-me-arrow { animation: none; }
+        }
+
+        /* Research page: one panel of slides, swiped or scrolled sideways */
+        .slide-track {
+            display: flex;
+            align-items: flex-start;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            transition: height 0.35s ease;
+        }
+        .slide-track::-webkit-scrollbar { display: none; }
+        .slide {
+            flex: 0 0 100%;
+            min-width: 0;
+            scroll-snap-align: start;
+            padding: 3px 3px 6px;    /* room for card outlines, which the track would otherwise clip */
+        }
+        .slide p { font-size: 1.4rem; line-height: 1.45; margin-bottom: 0.9rem; }
+        .slide > p:not([class]) { margin-bottom: 2rem; }   /* one blank line between paragraphs */
+        .slide-hint { font-size: 1.15rem !important; color: #64748b; text-align: center; margin-top: 1.5rem; }
+        .pull-question {
+            font-size: 2rem !important;
+            line-height: 1.2 !important;
+            color: #111827;
+            text-align: center;
+            margin: 1.25rem 0 1rem !important;
+        }
+        .choice-label {
+            font-size: 1.5rem !important;
+            color: #111827;
+            text-align: center;
+            margin: 1.4rem 0 0 !important;
+        }
+        .slide-subline { text-align: center; color: #475569; font-size: 1.5rem; }
+        .slide-subline .one-line { display: block; white-space: nowrap; }
+
+        .slide-nav {
+            position: sticky;
+            bottom: 1rem;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        .slide-nav-inner {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.4rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(246, 238, 208, 0.95);
+            border: 1px solid #e2d7b0;
+        }
+        .slide-arrow {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 50%;
+            border: none;
+            background: var(--ink-blue);
+            color: var(--header-text);
+            font-family: inherit;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 0.35rem 1rem rgba(30, 58, 138, 0.45);
+            transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1), opacity 0.2s, background-color 0.2s;
+        }
+        .slide-arrow:hover:not(:disabled) { transform: scale(1.1); background: #2747a8; }
+        .slide-arrow:disabled { opacity: 0.25; cursor: default; box-shadow: none; }
+        .slide-dots { display: flex; gap: 0.45rem; }
+        .slide-dots button {
+            width: 0.65rem;
+            height: 0.65rem;
+            padding: 0;
+            border: none;
+            border-radius: 999px;
+            background: #cfc39a;
+            cursor: pointer;
+            transition: width 0.3s, background-color 0.3s;
+        }
+        .slide-dots button.active { width: 1.6rem; background: var(--ink-blue); }
+
+        .demo-row {
+            display: flex;
+            gap: 1.25rem;
+            margin-top: 1rem;
+        }
+        .demo-row > * {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        .stim-card {
+            display: block;
+            width: 100%;
+            padding: 0.3rem;
+            background: #ffffff;
+            border: 2px solid transparent;
+            border-radius: 0.375rem;
+            box-shadow: 0 0 0 1px #e2d7b0;
+            font-family: inherit;
+            color: #111;
+            text-align: center;
+        }
+        button.stim-card { cursor: pointer; transition: border-color 0.2s, transform 0.25s cubic-bezier(.34, 1.56, .64, 1); }
+        button.stim-card:hover:not(:disabled) { border-color: #93c5fd; transform: translateY(-3px); }
+        button.stim-card:disabled { cursor: default; }
+        .stim-card.chosen { border-color: var(--ink-blue); }
+        .stim-card svg { display: block; width: 100%; height: auto; shape-rendering: geometricPrecision; }
+        .stim-label {
+            display: block;
+            font-size: 1.25rem;
+            padding: 0.5rem 0 0.15rem;
+            text-align: center;
+        }
+        .consistent { color: #166534; }
+        .violating { color: #9a3412; }
+
+        /* Choice buttons share the "Show me" look: blue when chosen, outlined otherwise */
+        .pill {
+            font-family: inherit;
+            font-size: 1.2rem;
+            color: var(--ink-blue);
+            background: transparent;
+            border: 1px solid var(--ink-blue);
+            border-radius: 999px;
+            padding: 0.4rem 1.15rem;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1), background-color 0.2s, border-color 0.2s, box-shadow 0.25s;
+        }
+        .pill:hover { transform: scale(1.06); background: rgba(30, 58, 138, 0.07); }
+        .pill.active, .pill.primary {
+            color: var(--header-text);
+            background: var(--ink-blue);
+            border-color: var(--ink-blue);
+            box-shadow: 0 0.35rem 1rem rgba(30, 58, 138, 0.5);
+        }
+        .pill.primary:hover { background: #2747a8; }
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0.55rem;
+            margin-top: 0.9rem;
+        }
+        .listing-caption {
+            font-size: 1.15rem !important;
+            color: #64748b;
+            margin: 0.8rem 0 0 !important;
+        }
+        .program {
+            font-size: 1.15rem;
+            color: #334155;
+            background: #fffdf6;
+            border: 1px solid #e2d7b0;
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.6rem;
+            margin-top: 0.3rem;
+            max-height: 11rem;
+            overflow: auto;
+            list-style: none;
+            position: relative;      /* so list items' offsetTop is measured within the list */
+        }
+        .program.short { max-height: 6.5rem; }
+        .program li { padding: 0.05rem 0.4rem; border-radius: 0.25rem; }
+        .program li.setup { color: #64748b; }
+        .program li.current { background: var(--ink-blue); color: var(--header-text); }
+        .program .ok { color: #166534; }
+        .program .fail { color: #9a3412; }
+        .metric {
+            font-size: 1.3rem;
+            color: #111827;
+            margin-top: 0.4rem;
+            text-align: center;
+        }
+        .verdict {
+            margin-top: 1.25rem;
+            padding: 0.8rem 1.1rem;
+            border-left: 0.25rem solid var(--ink-blue);
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 0 0.5rem 0.5rem 0;
+            font-size: 1.3rem !important;
+            line-height: 1.4;
+            color: #334155;
+        }
+        .trial-progress {
+            display: flex;
+            justify-content: center;
+            gap: 0.45rem;
+            margin-top: 0.75rem;
+        }
+        .trial-progress span {
+            width: 0.65rem;
+            height: 0.65rem;
+            border-radius: 50%;
+            background: #d9cfa8;
+        }
+        .trial-progress span.done { background: var(--ink-blue); }
+        .trial-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.1rem;
+        }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            margin-top: 0.8rem;
+            font-size: 1.25rem;
+        }
+        .slider-row label { width: 7rem; }
+        .slider-row input { flex: 1; accent-color: var(--ink-blue); }
+        .slider-row output { width: 3.5rem; text-align: right; }
+
+        /* Constraint picker: both constraints always shown, three pair thumbnails under each */
+        .constraint-groups {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 0.9rem;
+        }
+        .constraint-group {
+            border: 1px solid #e2d7b0;
+            border-radius: 0.6rem;
+            padding: 0.5rem 0.6rem 0.7rem;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .constraint-group.active {
+            border-color: var(--ink-blue);
+            background: rgba(30, 58, 138, 0.04);
+        }
+        .constraint-name {
+            text-align: center;
+            font-size: 1.3rem !important;
+            color: #111827;
+            margin: 0 0 0.45rem !important;
+        }
+        .constraint-thumbs {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .constraint-thumb {
+            width: 6.2rem;
+            padding: 0.25rem 0.25rem 0.35rem;
+            background: #ffffff;
+            border: 2px solid transparent;
+            border-radius: 0.375rem;
+            box-shadow: 0 0 0 1px #e2d7b0;
+            font-family: inherit;
+            font-size: 1.1rem;
+            color: #334155;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1), border-color 0.2s;
+        }
+        .constraint-thumb:hover { transform: translateY(-3px); border-color: #93c5fd; }
+        .constraint-thumb.active { border-color: var(--ink-blue); }
+        .constraint-thumb svg { display: block; width: 100%; height: auto; }
+        .constraint-thumb span { display: block; padding-top: 0.2rem; }
 
         /* =============================================================
            MOBILE: touch devices only (< 760px AND a coarse
@@ -283,6 +622,9 @@
                 margin-left: 0;
                 margin-bottom: 1.5rem;
             }
+
+            /* Demo pairs stay side by side */
+            .demo-row { gap: 0.6rem; }
         }
     </style>
 
@@ -303,8 +645,9 @@
         <img src="particles.gif" alt="" class="orb">
         <nav class="layout-column">
             <div class="text-3xl font-bold">Michaela Bocheva</div>
-            <div class="flex space-x-2">
+            <div class="flex" style="gap: 0.6rem">
                 <a href="javascript:void(0)" class="nav-link active-nav-link" onclick="showPage('home')">Home</a>
+                <a href="javascript:void(0)" class="nav-link" onclick="showPage('research')">Research</a>
                 <a href="javascript:void(0)" class="nav-link" onclick="showPage('publications')">Publications</a>
             </div>
         </nav>
@@ -314,37 +657,100 @@
 
         <section id="home" class="page-content section layout-column">
             <div class="intro-row">
-                <div class="intro-text text-lg">
-                    <div class="paper-text text-lg">Михаела Бочева</div>
+                <div class="intro-text home-text">
+                    <div class="paper-text">Михаела Бочева</div>
                     Hi — my name is Michaela, and I'm currently a PhD student in cognitive science at Yale.
-                    <div class="paragraph-gap"></div>
-                    <span class="examples">Here are three foundational phenomena in visual cognition that at first blush might seem unrelated:
-                    (1) You represent shape skeletons instead of shape contours,
-                    (2) You organize individual items into groups based on shared features,
-                    (3) You perceive completion in shapes that have been partially occluded, despite the lack of evidence (an effect known as amodal completion).
-                    Despite the variance in these phenomena, they all share the property of "structure" -- a mysterious format in which we represent things, and potentially a first-class citizen of the mind.
-                    <div class="paragraph-gap"></div>
-                    </span>
+                    <div class="home-gap"></div>
+                    I'm interested in the nature of <strong class="emphasis">structure in the mind</strong>. How is it represented? In what format is it stored? Over what units is it computed?
                 </div>
                 <div class="image-and-caption-container">
                     <img src="Selfie.png" alt="Picture">
                 </div>
             </div>
 
-            <div class="under-examples text-lg">
-                I'm interested in the nature of structure in the mind. How is it represented? In what format is it stored? Over what units is it computed?
-                <div class="paragraph-gap"></div>
-                My long-term research program aims to explore structure representations as a domain-general phenomenon.
+            <div class="show-me-row">
+                <span class="show-me-bounce"><button class="show-me" onclick="showPage('research')">Show me <span class="show-me-arrow">→</span></button></span>
             </div>
 
-            <div class="mt-8 text-lg text-center">
+            <div class="home-text text-center" style="margin-top: 2rem">
                 Check out our lab's website at <a href="https://perception.yale.edu/" target="_blank" class="text-blue-600 hover:underline font-medium">https://perception.yale.edu/</a>
             </div>
         </section>
 
+        <div id="research" class="page-content hidden">
+            <section class="section layout-column">
+                <div class="slide-track" id="slide-track">
+
+                    <div class="slide">
+                        <p>Our internal representations correspond to an efficient description of the world around us. To build a representation of an object, you can write a program that can reproduce that object pixel-by-pixel inside a physics engine — given a specific grammar, types of operators (and transformations), or underlying units of choice.</p>
+                        <p class="pull-question">But what is the <em>real</em> grammar for that program inside your mind?</p>
+                        <p>We can reverse-engineer the building blocks of internal representations by considering some of their symptoms — e.g., the description length of the underlying generative program.</p>
+                        <p class="slide-hint">Swipe, scroll sideways, or use the arrows →</p>
+                    </div>
+
+                    <div class="slide">
+                        <p class="pull-question">Which array looks more structured?</p>
+                        <p class="slide-subline" id="trial-subline"><span class="one-line">Each pair is equated in description length over the shapes' line traversal.</span>Go with your first impression.</p>
+                        <div id="trial"></div>
+                    </div>
+
+                    <div class="slide">
+                        <p>A decade-long tradition in cognitive science has proposed that efficient systems (such as our mind, under some definition) build the simplest (i.e., shortest in description length) internal representations corresponding to a given stimulus, and make choices that maximise for simplicity and penalize for computational cost — and this assumption has shaped the way we think about vision, but also language, action, reasoning, and social cognition.</p>
+                        <p><strong class="emphasis">But the "simplicity" of a representation depends on the chosen grammar — as some representations can be "more complex" under some grammatical assumptions, and far "less complex" under others.</strong></p>
+                        <p>In vision, we have been operating under the implicit assumption that generative programs compute over things like line traversals and objects silhouettes. But that is deeply implausible, as perception doesn't care about pixels or lines, but rather cares about deep latent structures in the world.</p>
+                    </div>
+
+                    <div class="slide">
+                        <p class="choice-label">Choose a grammar</p>
+                        <div class="pill-row" id="explorer-grammars"></div>
+                        <p class="choice-label">Choose a constraint</p>
+                        <div class="constraint-groups" id="explorer-stimuli"></div>
+                        <div id="explorer-view"></div>
+                        <p class="verdict" id="explorer-verdict"></p>
+                        <div class="trial-actions"><button class="pill primary" id="explorer-replay">Replay</button></div>
+                    </div>
+
+                    <div class="slide">
+                        <p>Why “world models”, and not objects? Object-based percepts are rooted in familiarity (how much does something look like something that I’ve seen in the real world), which doesn’t necessarily have anything to do with the world model — world models make assumptions about how the world works, quantifiable through transformations over objects — without any a-priori commitments to what those objects are.</p>
+                        <p>Move the sun and the shadow on the left follows. Then try to produce the shadow on the right.</p>
+                        <div class="demo-row">
+                            <div>
+                                <div class="stim-card" id="sun-scene"></div>
+                                <span class="stim-label consistent">Cast by your sun</span>
+                            </div>
+                            <div>
+                                <div class="stim-card" id="sun-target"></div>
+                                <span class="stim-label violating">Can you make this one?</span>
+                            </div>
+                        </div>
+                        <div class="slider-row">
+                            <label for="sun-azimuth">Direction</label>
+                            <input type="range" id="sun-azimuth" min="-180" max="180" value="40">
+                            <output id="sun-azimuth-value">40°</output>
+                        </div>
+                        <div class="slider-row">
+                            <label for="sun-elevation">Height</label>
+                            <input type="range" id="sun-elevation" min="28" max="85" value="52">
+                            <output id="sun-elevation-value">52°</output>
+                        </div>
+                        <div class="trial-actions"><button class="pill primary" id="sun-sweep">Search every sun position</button></div>
+                        <p class="verdict" id="sun-verdict">However you set the sun, a shadow starts where the box meets the ground. The one on the right hangs from the top of the box, so no light can cast it.</p>
+                    </div>
+
+                </div>
+                <div class="slide-nav">
+                    <div class="slide-nav-inner">
+                        <button class="slide-arrow" id="slide-previous" aria-label="Previous">←</button>
+                        <div class="slide-dots" id="slide-dots"></div>
+                        <button class="slide-arrow" id="slide-next" aria-label="Next">→</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
         <section id="publications" class="page-content section layout-column hidden">
             <h2 class="text-3xl font-bold mb-4 text-gray-900 text-left">Publications</h2>
-            <div class="text-gray-700 text-left">
+            <div class="text-gray-700 text-left publications-text">
                 <p style="font-style: italic; font-size: 1.25rem; margin-bottom: 0.5rem;">2026</p>
                 <div class="publication-entry">
                     <p><b>Bocheva, M.</b>, Xue, K., &amp; Rahnev, D. (2026). Serial effects in choice and confidence modulate each other: Evidence from 26 experiments. <em>Cognition</em>, 276, 106643. <a href="https://doi.org/10.1016/j.cognition.2026.106643" target="_blank" class="text-blue-600 hover:underline">https://doi.org/10.1016/j.cognition.2026.106643</a></p>
@@ -370,8 +776,8 @@
 
     <footer class="footer">
         <div class="layout-column">
-            <p class="text-sm">New Haven, CT, USA</p>
-            <p class="text-sm">michaela.bocheva@yale.edu</p>
+            <p style="font-size: 1.1rem">New Haven, CT, USA</p>
+            <p style="font-size: 1.1rem">michaela.bocheva@yale.edu</p>
         </div>
     </footer>
 
@@ -391,6 +797,605 @@
         document.addEventListener('DOMContentLoaded', () => {
             showPage('home');
         });
+    </script>
+
+    <script>
+        // Each stimulus pair: a world-consistent target and a world-violating control,
+        // redrawn as vectors on a 26 × 26 dot grid. A picture is a list of named parts
+        // (so a part can move in the causal story); each part is an SVG path plus its vertex dots.
+        // A block resting on a floor or wall shares that edge, so d (the strokes) leaves it out and fullD (the drawing) closes the square.
+        // The story animates the target's parts from their starting state into the final picture.
+        const stimulusPairs = [
+            {
+                name: 'Slope',
+                family: 'Gravity',
+                explanation: 'The consistent array has the square resting at the bottom of the slope. The other has the same square hanging from the underside of a ledge.',
+                target: { parts: [
+                    { id: 'ground', d: 'M3,7 L8,12 L13,17 L18,17 L23,17', dots: [[3,7],[8,12],[13,17],[18,17],[23,17]] },
+                    { id: 'block', d: 'M14,17 L14,14 L17,14 L17,17', fullD: 'M14,17 L14,14 L17,14 L17,17 L14,17', dots: [[14,17],[14,14],[17,14],[17,17]] }
+                ] },
+                control: { parts: [
+                    { id: 'ground', d: 'M3,17 L8,12 L13,7 L18,7 L23,7', dots: [[3,17],[8,12],[13,7],[18,7],[23,7]] },
+                    { id: 'block', d: 'M14,7 L14,10 L17,10 L17,7', fullD: 'M14,7 L14,10 L17,10 L17,7 L14,7', dots: [[14,7],[14,10],[17,10],[17,7]] }
+                ] },
+                story: [
+                    { part: 'block', frames: [{ transform: 'translate(0px,-11px)' }, { transform: 'translate(0px,0px)' }], delay: 300, duration: 900, easing: 'cubic-bezier(.55,0,1,.45)' }
+                ],
+                program: {
+                    target: [{ text: 'ground ← slope(45°) ⊕ floor' }, { text: 'block ← square(3)' }, { text: 'drop(block) — rests on the floor', mark: 'ok' }],
+                    control: [{ text: 'ground ← floor ⊕ slope(45°)' }, { text: 'block ← square(3)' }, { text: 'attach(block, underside of ledge) — nothing holds it', mark: 'fail' }]
+                }
+            },
+            {
+                name: 'Open box',
+                family: 'Gravity',
+                explanation: 'The consistent array has the small square sitting on the floor of the box, where it would land if dropped through the open lid. The other has it stuck to the side wall.',
+                target: { parts: [
+                    { id: 'container', d: 'M11,7 L8,7 L8,17 L18,17 L18,7 L15,7', dots: [[11,7],[8,7],[8,12],[8,17],[13,17],[18,17],[18,12],[18,7],[15,7]] },
+                    { id: 'lid', d: 'M11.5,5 L15,7', dots: [[11.5,5],[15,7]] },
+                    { id: 'block', d: 'M10,17 L10,15 L12,15 L12,17', fullD: 'M10,17 L10,15 L12,15 L12,17 L10,17', dots: [[10,15],[12,15],[10,17],[12,17]] }
+                ] },
+                control: { parts: [
+                    { id: 'container', d: 'M11,7 L8,7 L8,17 L18,17 L18,7 L15,7', dots: [[11,7],[8,7],[8,12],[8,17],[13,17],[18,17],[18,12],[18,7],[15,7]] },
+                    { id: 'lid', d: 'M11.5,5 L15,7', dots: [[11.5,5],[15,7]] },
+                    { id: 'block', d: 'M18,13 L16,13 L16,15 L18,15', fullD: 'M18,13 L16,13 L16,15 L18,15 L18,13', dots: [[16,13],[16,15],[18,13],[18,15]] }
+                ] },
+                story: [
+                    { part: 'lid', frames: [{ transform: 'rotate(-29.74deg)' }, { transform: 'rotate(75deg)', offset: 0.2 }, { transform: 'rotate(75deg)', offset: 0.8 }, { transform: 'rotate(0deg)' }], origin: '15px 7px', delay: 300, duration: 3200, easing: 'ease-in-out' },
+                    { part: 'block', frames: [{ transform: 'translate(1.5px,-12px)' }, { transform: 'translate(1.5px,0px)', offset: 0.7 }, { transform: 'translate(0px,0px)' }], delay: 1000, duration: 1700, easing: 'ease-in' }
+                ],
+                program: {
+                    target: [{ text: 'box ← square(10) with a hinged lid' }, { text: 'open(lid)' }, { text: 'drop(block) through the opening — rests on the floor', mark: 'ok' }],
+                    control: [{ text: 'box ← square(10) with a hinged lid' }, { text: 'block ← square(2)' }, { text: 'attach(block, side wall) — floats', mark: 'fail' }]
+                }
+            },
+            {
+                name: 'Container',
+                family: 'Gravity',
+                explanation: 'The consistent array has the small square on the floor of the container. The other has it clinging to a slanted wall.',
+                target: { parts: [
+                    { id: 'container', d: 'M11,7 L6,7 L7,12 L8,17 L18,17 L19,12 L20,7 L15,7', dots: [[11,7],[6,7],[7,12],[8,17],[13,17],[18,17],[19,12],[20,7],[15,7]] },
+                    { id: 'lid', d: 'M11.5,5 L15,7', dots: [[11.5,5],[15,7]] },
+                    { id: 'block', d: 'M14,17 L14,15 L16,15 L16,17', fullD: 'M14,17 L14,15 L16,15 L16,17 L14,17', dots: [[14,17],[14,15],[16,15],[16,17]] }
+                ] },
+                control: { parts: [
+                    { id: 'container', d: 'M11,7 L6,7 L7,12 L8,17 L18,17 L19,12 L20,7 L15,7', dots: [[11,7],[6,7],[7,12],[8,17],[13,17],[18,17],[19,12],[20,7],[15,7]] },
+                    { id: 'lid', d: 'M11.5,5 L15,7', dots: [[11.5,5],[15,7]] },
+                    { id: 'block', d: 'M19.6,9 L17.64,8.61 L17.24,10.61 L19.2,11', fullD: 'M19.6,9 L17.64,8.61 L17.24,10.61 L19.2,11 L19.6,9', dots: [[19.6,9],[17.64,8.61],[17.24,10.61],[19.2,11]] }
+                ] },
+                story: [
+                    { part: 'lid', frames: [{ transform: 'rotate(-29.74deg)' }, { transform: 'rotate(75deg)', offset: 0.2 }, { transform: 'rotate(75deg)', offset: 0.8 }, { transform: 'rotate(0deg)' }], origin: '15px 7px', delay: 300, duration: 3200, easing: 'ease-in-out' },
+                    { part: 'block', frames: [{ transform: 'translate(-2px,-12px)' }, { transform: 'translate(-2px,0px)', offset: 0.7 }, { transform: 'translate(0px,0px)' }], delay: 1000, duration: 1700, easing: 'ease-in' }
+                ],
+                program: {
+                    target: [{ text: 'container ← trapezoid with a hinged lid' }, { text: 'open(lid)' }, { text: 'drop(block) through the opening — rests on the floor', mark: 'ok' }],
+                    control: [{ text: 'container ← trapezoid with a hinged lid' }, { text: 'block ← square(2)' }, { text: 'attach(block, slanted wall) — floats', mark: 'fail' }]
+                }
+            },
+            {
+                name: 'Broken',
+                family: 'Causal history',
+                explanation: 'In the consistent array, the piece above fits the notch exactly: it reads as cut out and lifted away. In the other, the dome copies the bump, but no physical event turns a bump into a separate copy of itself.',
+                target: { parts: [
+                    { id: 'block', d: 'M8,12 L10,12 L10,13 A1.5,1.5 0 0 0 13,13 L13,12 L17,12 L17,21 L8,21 L8,12', dots: [[8,12],[17,12],[17,21],[8,21]] },
+                    { id: 'piece', d: 'M10,4 L13,4 L13,5 A1.5,1.5 0 0 1 10,5 L10,4', dots: [] }
+                ] },
+                control: { parts: [
+                    { id: 'block', d: 'M8,12 L10,12 L10,11 A1.5,1.5 0 0 1 13,11 L13,12 L17,12 L17,21 L8,21 L8,12', dots: [[8,12],[17,12],[17,21],[8,21]] },
+                    { id: 'piece', d: 'M10,6.5 L13,6.5 L13,5.5 A1.5,1.5 0 0 0 10,5.5 L10,6.5', dots: [] }
+                ] },
+                story: [
+                    { part: 'piece', frames: [{ transform: 'translate(0px,8px)' }, { transform: 'translate(0px,8px)', offset: 0.25 }, { transform: 'translate(0px,7.4px)', offset: 0.35 }, { transform: 'translate(0px,0px)' }], delay: 300, duration: 1700, easing: 'ease-out' }
+                ],
+                program: {
+                    target: [{ text: 'block ← square(9)' }, { text: 'piece ← cut(block.top, semicircle)' }, { text: 'lift(piece) — fits its notch', mark: 'ok' }],
+                    control: [{ text: 'block ← square(9)' }, { text: 'grow(block.top, dome) — no process does this', mark: 'fail' }, { text: 'piece ← copy(dome) — objects don’t duplicate', mark: 'fail' }]
+                }
+            },
+            {
+                name: 'Indent',
+                family: 'Causal history',
+                explanation: 'In the consistent array, the dent is the exact imprint of the ball beside the triangle. In the other, the same stretch of contour bulges outward, so the ball cannot have made it.',
+                target: { parts: [
+                    { id: 'wedge', d: 'M10.1,18.1 L11,16.4 L12.7,16.4 L14.2,15 L14.2,13.3 L13.21,12.39 L16.1,7.07 L22.1,18.1 L10.1,18.1', dots: [[16.1,7.07],[22.1,18.1]] },
+                    { id: 'ball', d: 'M4.66,13.6 L6.38,13.6 L7.9,15 L7.9,16.7 L6.4,18.1 L4.66,18.1 L3.3,16.7 L3.3,15 L4.66,13.6', dots: [] }
+                ] },
+                control: { parts: [
+                    { id: 'wedge', d: 'M10.1,18.1 L11.1,16.6 L10,14.9 L10.4,13.1 L12,12 L13.3,12.3 L16.1,7.07 L22.1,18.1 L10.1,18.1', dots: [[16.1,7.07],[22.1,18.1]] },
+                    { id: 'ball', d: 'M4.66,13.6 L6.38,13.6 L7.9,15 L7.9,16.7 L6.4,18.1 L4.66,18.1 L3.3,16.7 L3.3,15 L4.66,13.6', dots: [] }
+                ] },
+                story: [
+                    { part: 'ball', frames: [{ transform: 'translate(6.3px,-1.7px)' }, { transform: 'translate(6.3px,-1.7px)', offset: 0.3 }, { transform: 'translate(0px,0px)' }], delay: 300, duration: 1800, easing: 'ease-in-out' }
+                ],
+                program: {
+                    target: [{ text: 'ball ← octagon,  wedge ← triangle' }, { text: 'press(ball, wedge.left) → dent = imprint(ball)' }, { text: 'roll(ball, away) — the dent stays', mark: 'ok' }],
+                    control: [{ text: 'ball ← octagon,  wedge ← triangle' }, { text: 'bulge(wedge.left) — the ball can’t have caused it', mark: 'fail' }]
+                }
+            },
+            {
+                name: 'Shadow',
+                family: 'Causal history',
+                explanation: 'In the consistent array, the extra segments read as the box’s shadow, cast by light from one direction. In the other, the same shape hangs from the top of the box, and no light source can cast it.',
+                target: { parts: [
+                    { id: 'shadow', d: 'M6,16 L17,11 L21,11 L19,13 L8,18', dots: [[17,11],[21,11],[19,13]] },
+                    { id: 'box', d: 'M4,8 L8,8 L8,18 L4,18 L4,8 M6,6 L10,6 L10,16 L6,16 L6,6 M4,8 L6,6 M8,8 L10,6 M8,18 L10,16 M4,18 L6,16', dots: [[4,8],[8,8],[8,18],[4,18],[6,6],[10,6],[10,16],[6,16]] }
+                ] },
+                control: { parts: [
+                    { id: 'shadow', d: 'M17,6 L5.5,10.5 L3,13 L8,13 L19,8', dots: [[5.5,10.5],[3,13],[8,13]] },
+                    { id: 'box', d: 'M15,8 L19,8 L19,18 L15,18 L15,8 M17,6 L21,6 L21,16 L17,16 L17,6 M15,8 L17,6 M19,8 L21,6 M19,18 L21,16 M15,18 L17,16', dots: [[15,8],[19,8],[19,18],[15,18],[17,6],[21,6],[21,16],[17,16]] }
+                ] },
+                story: [
+                    { part: 'shadow', frames: [{ transform: 'scale(0.05)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], origin: '7px 17px', delay: 300, duration: 1400, easing: 'ease-out' }
+                ],
+                program: {
+                    target: [{ text: 'light ← sun(direction 40°, height 52°)' }, { text: 'box ← cuboid(2 × 2 × 10)' }, { text: 'shadow ← project(box, light, ground)', mark: 'ok' }],
+                    control: [{ text: 'box ← cuboid(2 × 2 × 10)' }, { text: 'shadow ← project(box.top, ?, ground) — no light casts this', mark: 'fail' }]
+                }
+            }
+        ];
+
+        const svgNamespace = 'http://www.w3.org/2000/svg';
+        const inkAttributes = 'fill="none" stroke="#000" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"';
+        let svgPatternCount = 0;
+
+        // Splits a picture's paths into single strokes: the units of a line-traversal grammar.
+        function strokesOf(picture) {
+            const strokes = [];
+            picture.parts.forEach(part => {
+                let cursor = [0, 0];
+                part.d.match(/[MLA][^MLA]*/g).forEach(command => {
+                    const numbers = command.slice(1).trim().split(/[\s,]+/).map(Number);
+                    if (command[0] === 'M') { cursor = numbers; return; }
+                    const isArc = command[0] === 'A';
+                    const end = isArc ? numbers.slice(5, 7) : numbers;
+                    strokes.push({ kind: isArc ? 'arc' : 'line', from: cursor, to: end, radius: isArc ? numbers[0] : 0, sweep: isArc ? numbers[4] : 0 });
+                    cursor = end;
+                });
+            });
+            return strokes;
+        }
+
+        // mode: 'parts' draws the picture grouped for animation; 'dots' draws only the grid and vertex dots.
+        function pictureSvg(picture, mode) {
+            svgPatternCount += 1;
+            const patternId = `dot-grid-${svgPatternCount}`;
+            const grid = `<defs><pattern id="${patternId}" width="1" height="1" x="-0.5" y="-0.5" patternUnits="userSpaceOnUse"><circle cx="0.5" cy="0.5" r="0.13" fill="#d4d4d4"/></pattern></defs><rect x="-0.5" y="-0.5" width="26" height="26" fill="url(#${patternId})"/>`;
+            const dotsOf = part => part.dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.36"/>`).join('');
+            const drawing = mode === 'dots'
+                ? picture.parts.map(dotsOf).join('')
+                : picture.parts.map(part => `<g data-part="${part.id}"><path d="${part.fullD || part.d}" ${inkAttributes}/>${dotsOf(part)}</g>`).join('');
+            return `<svg xmlns="${svgNamespace}" viewBox="-0.5 -0.5 26 26" role="img" aria-label="Line drawing on a dot grid">${grid}${drawing}</svg>`;
+        }
+
+        function playStory(svg, story) {
+            story.forEach(step => {
+                const part = svg.querySelector(`[data-part="${step.part}"]`);
+                part.style.transformBox = 'view-box';
+                part.style.transformOrigin = step.origin || '0px 0px';
+                part.getAnimations().forEach(animation => animation.cancel());
+                part.animate(step.frames, { duration: step.duration, delay: step.delay, easing: step.easing, fill: 'both' });
+            });
+        }
+
+        // Shortest turtle program that draws every stroke. Commands: turn(degrees, counter-clockwise positive),
+        // forward(distance) moves without drawing, draw(distance) moves while drawing, arc(radius, degrees) draws a semicircle.
+        // The turtle may start anywhere, facing any direction; that setup line is not counted.
+        // Exact search over stroke orders and directions (dynamic programming over subsets): collinear strokes
+        // drawn back to back merge into one draw.
+        const turtleProgramCache = new Map();
+        function shortestTurtleProgram(picture) {
+            if (turtleProgramCache.has(picture)) return turtleProgramCache.get(picture);
+            const formatNumber = value => String(Number(value.toFixed(2)));
+            const normalizeDegrees = degrees => { const wrapped = ((degrees % 360) + 360) % 360; return Math.round((wrapped > 180 ? wrapped - 360 : wrapped) * 100) / 100; };
+            const headingOf = ([dx, dy]) => normalizeDegrees(Math.atan2(-dy, dx) * 180 / Math.PI);
+            const samePoint = (p, q) => Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6;
+            const sameHeading = (a, b) => Math.abs(normalizeDegrees(a - b)) < 0.05;
+
+            // Every stroke can be drawn in either direction.
+            const strokes = strokesOf(picture);
+            const orientedStrokes = strokes.flatMap(stroke => [false, true].map(reversed => {
+                const start = reversed ? stroke.to : stroke.from;
+                const end = reversed ? stroke.from : stroke.to;
+                if (stroke.kind === 'line') {
+                    const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+                    const heading = headingOf([end[0] - start[0], end[1] - start[1]]);
+                    return { isArc: false, start, end, startHeading: heading, endHeading: heading, length, samples: [start, end] };
+                }
+                // Semicircle: the centre is the midpoint; SVG sweep 1 runs clockwise on screen, and reversing flips it.
+                const clockwise = (stroke.sweep === 1) !== reversed;
+                const centre = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
+                const tangentAt = point => clockwise ? [-(point[1] - centre[1]), point[0] - centre[0]] : [point[1] - centre[1], -(point[0] - centre[0])];
+                const startAngle = Math.atan2(start[1] - centre[1], start[0] - centre[0]);
+                const samples = Array.from({ length: 17 }, (_, index) => {
+                    const angle = startAngle + (clockwise ? 1 : -1) * Math.PI * index / 16;
+                    return [centre[0] + stroke.radius * Math.cos(angle), centre[1] + stroke.radius * Math.sin(angle)];
+                });
+                return { isArc: true, start, end, startHeading: headingOf(tangentAt(start)), endHeading: headingOf(tangentAt(end)), length: Math.PI * stroke.radius, radius: stroke.radius, turnDegrees: clockwise ? -180 : 180, samples };
+            }));
+
+            // Commands needed after finishing one oriented stroke to finish the next.
+            const orientedCount = orientedStrokes.length;
+            const transitionCost = new Int16Array(orientedCount * orientedCount);
+            orientedStrokes.forEach((previous, previousIndex) => orientedStrokes.forEach((next, nextIndex) => {
+                let cost;
+                if (samePoint(previous.end, next.start)) {
+                    const aligned = sameHeading(previous.endHeading, next.startHeading);
+                    cost = aligned ? (previous.isArc || next.isArc ? 1 : 0) : 2;
+                } else {
+                    const travelHeading = headingOf([next.start[0] - previous.end[0], next.start[1] - previous.end[1]]);
+                    cost = (sameHeading(travelHeading, previous.endHeading) ? 0 : 1) + 1 + (sameHeading(travelHeading, next.startHeading) ? 0 : 1) + 1;
+                }
+                transitionCost[previousIndex * orientedCount + nextIndex] = cost;
+            }));
+
+            const strokeCount = strokes.length;
+            const allDrawn = (1 << strokeCount) - 1;
+            const unreached = 32767;
+            const bestCost = new Int16Array((allDrawn + 1) * orientedCount).fill(unreached);
+            const cameFrom = new Int32Array((allDrawn + 1) * orientedCount).fill(-1);
+            orientedStrokes.forEach((_, index) => { bestCost[(1 << (index >> 1)) * orientedCount + index] = 1; });
+            for (let drawn = 1; drawn <= allDrawn; drawn++) {
+                for (let last = 0; last < orientedCount; last++) {
+                    const cost = bestCost[drawn * orientedCount + last];
+                    if (cost === unreached || !(drawn & (1 << (last >> 1)))) continue;
+                    for (let next = 0; next < orientedCount; next++) {
+                        const nextStroke = 1 << (next >> 1);
+                        if (drawn & nextStroke) continue;
+                        const nextState = (drawn | nextStroke) * orientedCount + next;
+                        const nextCost = cost + transitionCost[last * orientedCount + next];
+                        if (nextCost < bestCost[nextState]) { bestCost[nextState] = nextCost; cameFrom[nextState] = drawn * orientedCount + last; }
+                    }
+                }
+            }
+            let state = allDrawn * orientedCount;
+            for (let last = 1; last < orientedCount; last++) if (bestCost[allDrawn * orientedCount + last] < bestCost[state]) state = allDrawn * orientedCount + last;
+            const order = [];
+            for (; state !== -1; state = cameFrom[state]) order.unshift(orientedStrokes[state % orientedCount]);
+
+            // Write the program out, merging collinear draws.
+            const first = order[0];
+            const commands = [];
+            let heading = first.startHeading;
+            const pushDraw = stroke => commands.push(stroke.isArc
+                ? { kind: 'draw', isArc: true, text: `arc(${formatNumber(stroke.radius)}, ${stroke.turnDegrees}°)`, samples: stroke.samples }
+                : { kind: 'draw', isArc: false, length: stroke.length, text: `draw(${formatNumber(stroke.length)})`, samples: stroke.samples });
+            const pushTurn = target => { const by = normalizeDegrees(target - heading); if (Math.abs(by) >= 0.05) commands.push({ kind: 'turn', by, text: `turn(${by > 0 ? '+' : ''}${formatNumber(by)}°)` }); heading = target; };
+            pushDraw(first);
+            heading = first.endHeading;
+            order.slice(1).forEach((stroke, index) => {
+                const previous = order[index];
+                const lastCommand = commands[commands.length - 1];
+                if (samePoint(previous.end, stroke.start) && !previous.isArc && !stroke.isArc && sameHeading(heading, stroke.startHeading)) {
+                    lastCommand.length += stroke.length;
+                    lastCommand.text = `draw(${formatNumber(lastCommand.length)})`;
+                    lastCommand.samples = [...lastCommand.samples, stroke.end];
+                    return;
+                }
+                if (!samePoint(previous.end, stroke.start)) {
+                    pushTurn(headingOf([stroke.start[0] - previous.end[0], stroke.start[1] - previous.end[1]]));
+                    commands.push({ kind: 'forward', text: `forward(${formatNumber(Math.hypot(stroke.start[0] - previous.end[0], stroke.start[1] - previous.end[1]))})`, samples: [previous.end, stroke.start] });
+                }
+                pushTurn(stroke.startHeading);
+                pushDraw(stroke);
+                heading = stroke.endHeading;
+            });
+            const program = { setup: `start at (${first.start.map(formatNumber).join(', ')}), facing ${formatNumber(first.startHeading)}°`, startHeading: first.startHeading, commands };
+            turtleProgramCache.set(picture, program);
+            return program;
+        }
+
+        // Runs a turtle program in an SVG: a blue arrowhead turns, moves, and draws as each command's line lights up.
+        function animateTurtle(svg, program, listItems, isCurrentRender) {
+            const drawLayer = document.createElementNS(svgNamespace, 'g');
+            svg.appendChild(drawLayer);
+            const polylines = program.commands.map(command => {
+                if (command.kind !== 'draw') return null;
+                const polyline = document.createElementNS(svgNamespace, 'polyline');
+                Object.entries({ fill: 'none', stroke: '#000', 'stroke-width': '0.42', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }).forEach(([name, value]) => polyline.setAttribute(name, value));
+                drawLayer.appendChild(polyline);
+                return polyline;
+            });
+            const turtle = document.createElementNS(svgNamespace, 'polygon');
+            turtle.setAttribute('points', '1,0 -0.7,0.65 -0.4,0 -0.7,-0.65');
+            turtle.setAttribute('fill', '#1e3a8a');
+            svg.appendChild(turtle);
+
+            // The pose before each command, so any moment of the run can be drawn from scratch.
+            const headingOfSegment = (p, q) => Math.atan2(-(q[1] - p[1]), q[0] - p[0]) * 180 / Math.PI;
+            const poses = [];
+            let pose = { position: program.commands[0].samples[0], heading: program.startHeading };
+            program.commands.forEach(command => {
+                poses.push(pose);
+                if (command.kind === 'turn') pose = { position: pose.position, heading: pose.heading + command.by };
+                else { const last = command.samples.length - 1; pose = { position: command.samples[last], heading: headingOfSegment(command.samples[last - 1], command.samples[last]) }; }
+            });
+            const durations = program.commands.map(command => command.kind === 'turn' ? 260 : (command.isArc ? 650 : 420));
+            const startTime = performance.now() + 400;
+
+            const frame = now => {
+                if (!isCurrentRender() || !svg.isConnected) return;
+                let elapsed = Math.max(0, now - startTime);
+                let current = 0;
+                while (current < durations.length && elapsed > durations[current]) { elapsed -= durations[current]; current += 1; }
+                const progress = current < durations.length ? elapsed / durations[current] : 1;
+                let turtlePose = current < durations.length ? poses[current] : pose;
+                program.commands.forEach((command, index) => {
+                    if (command.kind === 'turn') { if (index === current) turtlePose = { position: poses[index].position, heading: poses[index].heading + command.by * progress }; return; }
+                    let shown = [];
+                    if (index < current) shown = command.samples;
+                    if (index === current) {
+                        const along = progress * (command.samples.length - 1);
+                        const whole = Math.min(Math.floor(along), command.samples.length - 2);
+                        const from = command.samples[whole];
+                        const to = command.samples[whole + 1];
+                        const tip = [from[0] + (to[0] - from[0]) * (along - whole), from[1] + (to[1] - from[1]) * (along - whole)];
+                        shown = [...command.samples.slice(0, whole + 1), tip];
+                        turtlePose = { position: tip, heading: headingOfSegment(from, to) };
+                    }
+                    if (polylines[index]) polylines[index].setAttribute('points', shown.map(point => point.join(',')).join(' '));
+                });
+                turtle.setAttribute('transform', `translate(${turtlePose.position[0]} ${turtlePose.position[1]}) rotate(${-turtlePose.heading})`);
+                listItems.forEach((item, index) => item.classList.toggle('current', index === current));
+                if (listItems[current]) listItems[current].parentElement.scrollTop = listItems[current].offsetTop - listItems[current].parentElement.clientHeight / 2;
+                if (current < durations.length) requestAnimationFrame(frame);
+            };
+            requestAnimationFrame(frame);
+        }
+
+
+        // Try it: one pair at a time, sides shuffled, then reveal which array fits the world.
+        const trialState = { order: [], index: 0, targetSide: 'left', answered: false };
+        const trialContainer = document.getElementById('trial');
+
+        function startTrial() {
+            // Just two pairs here, the open box and then broken; the rest are saved for the grammar slide.
+            trialState.order = ['Open box', 'Broken'].map(name => stimulusPairs.find(pair => pair.name === name));
+            trialState.index = 0;
+            showTrialPair();
+        }
+
+        function showTrialPair() {
+            const pair = trialState.order[trialState.index];
+            trialState.targetSide = Math.random() < 0.5 ? 'left' : 'right';
+            trialState.answered = false;
+            const leftPicture = trialState.targetSide === 'left' ? pair.target : pair.control;
+            const rightPicture = trialState.targetSide === 'left' ? pair.control : pair.target;
+            const progressDots = trialState.order.map((_, index) => `<span class="${index < trialState.index ? 'done' : ''}"></span>`).join('');
+            trialContainer.innerHTML = `
+                <div class="trial-progress" aria-label="Pair ${trialState.index + 1} of ${trialState.order.length}">${progressDots}</div>
+                <div class="demo-row">
+                    <button class="stim-card" data-side="left" aria-label="Left array">${pictureSvg(leftPicture, 'parts')}<span class="stim-label" hidden></span></button>
+                    <button class="stim-card" data-side="right" aria-label="Right array">${pictureSvg(rightPicture, 'parts')}<span class="stim-label" hidden></span></button>
+                </div>
+                <div id="trial-reveal"></div>`;
+            trialContainer.querySelectorAll('button.stim-card').forEach(card => card.addEventListener('click', () => answerTrial(card.dataset.side)));
+        }
+
+        function answerTrial(chosenSide) {
+            if (trialState.answered) return;
+            trialState.answered = true;
+            const pair = trialState.order[trialState.index];
+            trialContainer.querySelectorAll('button.stim-card').forEach(card => {
+                const isTarget = card.dataset.side === trialState.targetSide;
+                const label = card.querySelector('.stim-label');
+                card.disabled = true;
+                card.classList.toggle('chosen', card.dataset.side === chosenSide);
+                label.hidden = false;
+                label.className = `stim-label ${isTarget ? 'consistent' : 'violating'}`;
+                label.textContent = isTarget ? 'Fits a world model' : 'Violates it';
+                if (isTarget) playStory(card.querySelector('svg'), pair.story);
+            });
+            const isLastPair = trialState.index === trialState.order.length - 1;
+            document.getElementById('trial-reveal').innerHTML = `
+                <p class="verdict">${pair.explanation}</p>
+                <div class="trial-actions"><button class="pill primary" id="trial-next">${isLastPair ? 'Play again' : 'Next pair →'}</button></div>`;
+            document.getElementById('trial-next').addEventListener('click', () => {
+                if (isLastPair) { startTrial(); return; }
+                trialState.index += 1;
+                showTrialPair();
+            });
+        }
+
+        startTrial();
+
+
+        // Choose a grammar: line traversal (strokes and the shortest turtle program) or a world model.
+        const grammars = [
+            { id: 'traversal', label: 'Line traversal' },
+            { id: 'world', label: 'World model' }
+        ];
+        const explorerState = { pairIndex: 0, grammar: 'traversal', renderCount: 0 };
+        const explorerView = document.getElementById('explorer-view');
+        const explorerVerdict = document.getElementById('explorer-verdict');
+
+        grammars.forEach(grammar => {
+            const chip = document.createElement('button');
+            chip.className = 'pill';
+            chip.textContent = grammar.label;
+            chip.dataset.grammar = grammar.id;
+            chip.addEventListener('click', () => { explorerState.grammar = grammar.id; renderExplorer(); });
+            document.getElementById('explorer-grammars').appendChild(chip);
+        });
+        const constraints = ['Gravity', 'Causal history'];
+        document.getElementById('explorer-replay').addEventListener('click', () => renderExplorer());
+
+        function renderExplorer() {
+            explorerState.renderCount += 1;
+            const thisRender = explorerState.renderCount;
+            document.querySelectorAll('#explorer-grammars .pill').forEach(chip => chip.classList.toggle('active', chip.dataset.grammar === explorerState.grammar));
+            const pair = stimulusPairs[explorerState.pairIndex];
+            // Every pair, as a thumbnail of its target, grouped under its constraint.
+            const thumbs = document.getElementById('explorer-stimuli');
+            thumbs.innerHTML = constraints.map(constraint => `<div class="constraint-group ${constraint === pair.family ? 'active' : ''}"><p class="constraint-name">${constraint}</p><div class="constraint-thumbs">${stimulusPairs.map((other, index) => other.family !== constraint ? '' : `<button class="constraint-thumb ${index === explorerState.pairIndex ? 'active' : ''}" data-pair="${index}">${pictureSvg(other.target, 'parts')}<span>${other.name}</span></button>`).join('')}</div></div>`).join('');
+            thumbs.querySelectorAll('button').forEach(thumb => thumb.addEventListener('click', () => { explorerState.pairIndex = Number(thumb.dataset.pair); renderExplorer(); }));
+            const columns = [
+                { title: 'A', note: 'world-consistent', picture: pair.target, program: pair.program.target },
+                { title: 'B', note: 'world-violating', picture: pair.control, program: pair.program.control }
+            ];
+            const heading = column => `<span class="stim-label">${column.title} <span class="${column.title === 'A' ? 'consistent' : 'violating'}">· ${column.note}</span></span>`;
+
+            if (explorerState.grammar === 'traversal') {
+                const turtlePrograms = columns.map(column => shortestTurtleProgram(column.picture));
+                const strokeCounts = columns.map(column => strokesOf(column.picture).length);
+                explorerView.innerHTML = `<div class="demo-row">${columns.map((column, columnIndex) => {
+                    const strokeListing = strokesOf(column.picture).map(stroke => `<li>${stroke.kind} (${stroke.from.join(', ')}) → (${stroke.to.join(', ')})</li>`).join('');
+                    const turtleListing = turtlePrograms[columnIndex].commands.map(command => `<li data-command>${command.text}</li>`).join('');
+                    return `<div data-column="${column.title}">
+                        <div class="stim-card">${pictureSvg(column.picture, 'dots')}</div>
+                        ${heading(column)}
+                        <p class="metric">${strokeCounts[columnIndex]} strokes · ${turtlePrograms[columnIndex].commands.length} turtle commands</p>
+                        <p class="listing-caption">strokes</p>
+                        <ol class="program short">${strokeListing}</ol>
+                        <p class="listing-caption">shortest turtle program</p>
+                        <ol class="program"><li class="setup">${turtlePrograms[columnIndex].setup}</li>${turtleListing}</ol>
+                    </div>`;
+                }).join('')}</div>`;
+                columns.forEach((column, columnIndex) => {
+                    const columnElement = explorerView.querySelector(`[data-column="${column.title}"]`);
+                    animateTurtle(columnElement.querySelector('svg'), turtlePrograms[columnIndex], [...columnElement.querySelectorAll('li[data-command]')], () => explorerState.renderCount === thisRender);
+                });
+                const [commandsA, commandsB] = turtlePrograms.map(program => program.commands.length);
+                const strokeSentence = strokeCounts[0] === strokeCounts[1] ? `Both arrays take ${strokeCounts[0]} strokes` : `A takes ${strokeCounts[0]} strokes and B takes ${strokeCounts[1]}`;
+                const turtleSentence = commandsA === commandsB
+                    ? `and ${commandsA}-command turtle programs. Over line traversals they are equally complex, yet they don't look it.`
+                    : `; their shortest turtle programs take ${commandsA} and ${commandsB} commands, so a traversal grammar calls ${commandsA < commandsB ? 'A' : 'B'} simpler.`;
+                explorerVerdict.textContent = `${strokeSentence}${commandsA === commandsB ? ' ' : ''}${turtleSentence}`;
+            }
+
+            if (explorerState.grammar === 'world') {
+                explorerView.innerHTML = `<div class="demo-row">${columns.map(column => {
+                    const listing = column.program.map(line => `<li class="${line.mark || ''}">${line.text}${line.mark === 'ok' ? '  ✓' : ''}${line.mark === 'fail' ? '  ✗' : ''}</li>`).join('');
+                    return `<div data-column="${column.title}"><div class="stim-card">${pictureSvg(column.picture, 'parts')}</div>${heading(column)}<ul class="program">${listing}</ul></div>`;
+                }).join('')}</div>`;
+                playStory(explorerView.querySelector('[data-column="A"] svg'), pair.story);
+                explorerVerdict.textContent = 'A follows from a causal story that the world allows. B needs a step that no physical process performs. The question is not which program is shorter, but which one the world model can run.';
+            }
+        }
+
+
+        // Move the sun: the shadow is the convex hull of the box's footprint and that footprint
+        // shifted along the ground by the light direction, scaled by box height / tan(sun height).
+        // Ground coordinates use the drawing's oblique axes: x is (1, 0), depth is (1, -1).
+        const shadowPair = stimulusPairs.find(pair => pair.name === 'Shadow');
+        const boxPart = shadowPair.target.parts.find(part => part.id === 'box');
+        const boxFootprint = [[4, 18], [8, 18], [10, 16], [6, 16]];
+        const boxHeight = 10;
+        const azimuthInput = document.getElementById('sun-azimuth');
+        const elevationInput = document.getElementById('sun-elevation');
+        document.getElementById('sun-target').innerHTML = pictureSvg(shadowPair.control, 'parts');
+
+        function renderSun() {
+            const azimuth = Number(azimuthInput.value) * Math.PI / 180;
+            const elevation = Number(elevationInput.value) * Math.PI / 180;
+            document.getElementById('sun-azimuth-value').textContent = `${azimuthInput.value}°`;
+            document.getElementById('sun-elevation-value').textContent = `${elevationInput.value}°`;
+
+            const groundLength = boxHeight / Math.tan(elevation);
+            const shadowOffset = [groundLength * (Math.cos(azimuth) + Math.sin(azimuth)), -groundLength * Math.sin(azimuth)];
+            const castCorners = boxFootprint.map(([x, y]) => [x + shadowOffset[0], y + shadowOffset[1]]);
+            const sortedPoints = [...boxFootprint, ...castCorners].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+            const turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+            const lowerHull = [];
+            const upperHull = [];
+            sortedPoints.forEach(point => {
+                while (lowerHull.length >= 2 && turn(lowerHull[lowerHull.length - 2], lowerHull[lowerHull.length - 1], point) <= 0) lowerHull.pop();
+                lowerHull.push(point);
+            });
+            [...sortedPoints].reverse().forEach(point => {
+                while (upperHull.length >= 2 && turn(upperHull[upperHull.length - 2], upperHull[upperHull.length - 1], point) <= 0) upperHull.pop();
+                upperHull.push(point);
+            });
+            const hull = lowerHull.slice(0, -1).concat(upperHull.slice(0, -1));
+            const castDots = hull.filter(point => castCorners.includes(point));
+
+            const offsetLength = Math.hypot(...shadowOffset) || 1;
+            const sunX = Math.min(23.5, Math.max(1.5, 7 - 8 * shadowOffset[0] / offsetLength));
+            const sunY = Math.min(23.5, Math.max(1.5, 9 - 6 * shadowOffset[1] / offsetLength - (1 - elevation / (Math.PI / 2)) * 4));
+            const sunRays = Array.from({ length: 8 }, (_, index) => {
+                const angle = index * Math.PI / 4;
+                return `<line x1="${sunX + Math.cos(angle) * 1.1}" y1="${sunY + Math.sin(angle) * 1.1}" x2="${sunX + Math.cos(angle) * 1.6}" y2="${sunY + Math.sin(angle) * 1.6}" stroke="#b45309" stroke-width="0.22" stroke-linecap="round"/>`;
+            }).join('');
+
+            const scenePicture = { parts: [
+                { id: 'shadow', d: `M${hull.map(point => point.map(value => value.toFixed(2)).join(',')).join(' L')} Z`, dots: castDots },
+                boxPart
+            ] };
+            document.getElementById('sun-scene').innerHTML = pictureSvg(scenePicture, 'parts').replace('</svg>', `<g aria-hidden="true"><circle cx="${sunX}" cy="${sunY}" r="0.8" fill="#f59e0b"/>${sunRays}</g></svg>`);
+        }
+
+        azimuthInput.addEventListener('input', renderSun);
+        elevationInput.addEventListener('input', renderSun);
+        document.getElementById('sun-sweep').addEventListener('click', () => {
+            const sweepStart = performance.now();
+            const sweepDuration = 4000;
+            const startAzimuth = Number(azimuthInput.value);
+            const sweepFrame = now => {
+                const progress = Math.min(1, (now - sweepStart) / sweepDuration);
+                azimuthInput.value = Math.round(((startAzimuth + 180 + progress * 720) % 360) - 180);
+                elevationInput.value = Math.round(56 + 28 * Math.sin(progress * Math.PI * 3));
+                renderSun();
+                if (progress < 1) requestAnimationFrame(sweepFrame);
+                else document.getElementById('sun-verdict').textContent = 'Every direction and every height tried: the shadow always grows from the base. None of them reaches the shadow on the right.';
+            };
+            requestAnimationFrame(sweepFrame);
+        });
+
+        renderSun();
+
+
+        // Slides: native sideways scrolling (swipe, trackpad, or shift-scroll), plus arrows, dots and arrow keys.
+        // The track takes the height of the slide in view, so short slides don't leave empty space.
+        const slideTrack = document.getElementById('slide-track');
+        const slides = [...slideTrack.children];
+        const slideDots = document.getElementById('slide-dots');
+        const previousButton = document.getElementById('slide-previous');
+        const nextButton = document.getElementById('slide-next');
+        let currentSlide = 0;
+        let explorerStarted = false;
+
+        slides.forEach((_, index) => {
+            const dot = document.createElement('button');
+            dot.setAttribute('aria-label', `Slide ${index + 1}`);
+            dot.addEventListener('click', () => slideTrack.scrollTo({ left: index * slideTrack.clientWidth }));
+            slideDots.appendChild(dot);
+        });
+        previousButton.addEventListener('click', () => slideTrack.scrollTo({ left: (currentSlide - 1) * slideTrack.clientWidth }));
+        nextButton.addEventListener('click', () => slideTrack.scrollTo({ left: (currentSlide + 1) * slideTrack.clientWidth }));
+
+        function syncSlide() {
+            if (!slideTrack.clientWidth) return;
+            currentSlide = Math.round(slideTrack.scrollLeft / slideTrack.clientWidth);
+            slideTrack.style.height = `${slides[currentSlide].offsetHeight}px`;
+            [...slideDots.children].forEach((dot, index) => dot.classList.toggle('active', index === currentSlide));
+            previousButton.disabled = currentSlide === 0;
+            nextButton.disabled = currentSlide === slides.length - 1;
+            // The grammar slide starts its animation the first time it comes into view.
+            if (slides[currentSlide].contains(explorerView) && !explorerStarted) { explorerStarted = true; renderExplorer(); }
+        }
+
+        slideTrack.addEventListener('scroll', () => { clearTimeout(slideTrack.settleTimer); slideTrack.settleTimer = setTimeout(syncSlide, 80); });
+        new ResizeObserver(syncSlide).observe(slideTrack);
+        slides.forEach(slide => new ResizeObserver(() => { if (slides[currentSlide] === slide) syncSlide(); }).observe(slide));
+        document.addEventListener('keydown', event => {
+            const researchVisible = !document.getElementById('research').classList.contains('hidden');
+            if (!researchVisible || event.target.tagName === 'INPUT') return;
+            if (event.key === 'ArrowRight' && currentSlide < slides.length - 1) nextButton.click();
+            if (event.key === 'ArrowLeft' && currentSlide > 0) previousButton.click();
+        });
+        syncSlide();
+
+        // The trial's subline stays on one line: start at 1.5rem and step down only as far as the panel width requires.
+        const trialSubline = document.getElementById('trial-subline');
+        const fitTrialSubline = () => {
+            if (!trialSubline.clientWidth) return;
+            const oneLine = trialSubline.querySelector('.one-line');
+            for (let size = 1.5; size >= 1; size -= 0.05) {
+                trialSubline.style.fontSize = `${size}rem`;
+                if (oneLine.scrollWidth <= trialSubline.clientWidth) break;
+            }
+        };
+        document.fonts.ready.then(fitTrialSubline);
+        new ResizeObserver(fitTrialSubline).observe(trialSubline);
     </script>
 </body>
 </html>
