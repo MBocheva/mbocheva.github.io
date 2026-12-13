@@ -490,12 +490,6 @@
             line-height: 1.4;
             color: #334155;
         }
-        /* The trial's pair is drawn small enough that question, pair and explanation fit on one screen */
-        #trial .demo-row {
-            max-width: 28rem;
-            margin-left: auto;
-            margin-right: auto;
-        }
         .trial-progress {
             display: flex;
             justify-content: center;
@@ -722,7 +716,8 @@
                     </div>
 
                     <div class="slide">
-                        <p>Why “world models”, and not objects? Object-based percepts are rooted in familiarity (how much does something look like something that I’ve seen in the real world), which doesn’t necessarily have anything to do with the world model — world models make assumptions about how the world works, quantifiable through transformations over objects — without any a-priori commitments to what those objects are.</p>
+                        <p><strong class="emphasis">Why “world models”, and not objects?</strong></p>
+                        <p>Object-based percepts are rooted in familiarity (how much does something look like something that I’ve seen in the real world), which doesn’t necessarily have anything to do with the world model — world models make assumptions about how the world works, quantifiable through transformations over objects — without any a-priori commitments to what those objects are.</p>
                         <p>Move the sun and the shadow on the left follows. Then try to produce the shadow on the right.</p>
                         <div class="demo-row">
                             <div>
@@ -1213,7 +1208,7 @@
             const isLastPair = trialState.index === trialState.order.length - 1;
             document.getElementById('trial-reveal').innerHTML = `
                 <p class="verdict">${pair.explanation}</p>
-                <div class="trial-actions"><button class="pill primary" id="trial-next">${isLastPair ? 'Play again' : 'Next pair →'}</button></div>`;
+                <div class="trial-actions"><button class="pill primary" id="trial-next">${isLastPair ? 'Try again' : 'Next pair →'}</button></div>`;
             document.getElementById('trial-next').addEventListener('click', () => {
                 if (isLastPair) { startTrial(); return; }
                 trialState.index += 1;
