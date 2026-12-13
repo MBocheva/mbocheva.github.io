@@ -131,8 +131,8 @@
         .nav-link {
             display: inline-block;
             font-weight: 500;
-            font-size: 1.25rem;
-            padding: 0.4rem 1.2rem;
+            font-size: 1.2rem;
+            padding: 0.35rem 0.95rem;
             border-radius: 999px;
             border: 1px solid rgba(247, 243, 232, 0.4);
             transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1), background-color 0.2s, border-color 0.2s, box-shadow 0.25s;
@@ -159,12 +159,15 @@
             text-align: left;
         }
 
+        /* A quiet line on the black page instead of a blue band */
         .footer {
-            background-color: #1e3a8a;
-            color: #dbeafe;
-            padding: 1.5rem 0;
+            color: rgba(247, 243, 232, 0.5);
+            padding: 1.5rem 0 2rem;
             margin-top: auto;
+            font-size: 1.05rem;
         }
+        .footer a { color: inherit; }
+        .footer a:hover { color: var(--header-text); }
         .footer .layout-column { text-align: center; }
 
         /* Intro row: text hard-left, selfie a fixed gap to its right */
@@ -320,6 +323,8 @@
         }
         .slide p { font-size: 1.4rem; line-height: 1.45; margin-bottom: 0.9rem; }
         .slide > p:not([class]) { margin-bottom: 2rem; }   /* one blank line between paragraphs */
+        /* Latin Modern Math has no italic cut; let the browser slant it for emphasis */
+        .slide em { font-style: italic; font-synthesis: style; }
         .slide-hint { font-size: 1.15rem !important; color: #64748b; text-align: center; margin-top: 1.5rem; }
         .pull-question {
             font-size: 2rem !important;
@@ -485,6 +490,12 @@
             line-height: 1.4;
             color: #334155;
         }
+        /* The trial's pair is drawn small enough that question, pair and explanation fit on one screen */
+        #trial .demo-row {
+            max-width: 28rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
         .trial-progress {
             display: flex;
             justify-content: center;
@@ -645,7 +656,7 @@
         <img src="particles.gif" alt="" class="orb">
         <nav class="layout-column">
             <div class="text-3xl font-bold">Michaela Bocheva</div>
-            <div class="flex" style="gap: 0.6rem">
+            <div class="flex" style="gap: 0.45rem">
                 <a href="javascript:void(0)" class="nav-link active-nav-link" onclick="showPage('home')">Home</a>
                 <a href="javascript:void(0)" class="nav-link" onclick="showPage('research')">Research</a>
                 <a href="javascript:void(0)" class="nav-link" onclick="showPage('publications')">Publications</a>
@@ -776,8 +787,7 @@
 
     <footer class="footer">
         <div class="layout-column">
-            <p style="font-size: 1.1rem">New Haven, CT, USA</p>
-            <p style="font-size: 1.1rem">michaela.bocheva@yale.edu</p>
+            <p>New Haven, CT, USA · <a href="mailto:michaela.bocheva@yale.edu">michaela.bocheva@yale.edu</a></p>
         </div>
     </footer>
 
@@ -797,6 +807,21 @@
         document.addEventListener('DOMContentLoaded', () => {
             showPage('home');
         });
+
+        // Center the orb in the free space between the name and the page buttons, and size it to that space (at most 20rem),
+        // so it never sits behind a button.
+        const placeOrb = () => {
+            const orb = document.querySelector('.orb');
+            const header = document.querySelector('.header-nav').getBoundingClientRect();
+            const nameRight = document.querySelector('.header-nav .text-3xl').getBoundingClientRect().right;
+            const buttonsLeft = document.querySelector('.header-nav nav > .flex').getBoundingClientRect().left;
+            const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            orb.style.left = `${(nameRight + buttonsLeft) / 2 - header.left}px`;
+            orb.style.width = `${Math.min(20 * rootFontSize, buttonsLeft - nameRight - 0.5 * rootFontSize)}px`;
+        };
+        window.addEventListener('load', placeOrb);
+        window.addEventListener('resize', placeOrb);
+        document.fonts.ready.then(placeOrb);
     </script>
 
     <script>
