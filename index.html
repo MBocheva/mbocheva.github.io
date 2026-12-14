@@ -719,6 +719,7 @@
                         <p><strong class="emphasis">Why “world models”, and not objects?</strong></p>
                         <p>Object-based percepts are rooted in familiarity (how much does something look like something that I’ve seen in the real world), which doesn’t necessarily have anything to do with the world model — world models make assumptions about how the world works, quantifiable through transformations over objects — without any a-priori commitments to what those objects are.</p>
                         <p>Move the sun and the shadow on the left follows, regardless of what the object is.</p>
+                        <div class="trial-actions" style="margin-top: 0"><button class="pill primary" id="sun-sweep">Explore all sun positions</button></div>
                         <div class="demo-row">
                             <div>
                                 <div class="stim-card" id="sun-scene-box"></div>
@@ -728,6 +729,16 @@
                                 <div class="stim-card" id="sun-control-box"></div>
                                 <span class="stim-label violating">world-violating</span>
                             </div>
+                        </div>
+                        <div class="slider-row">
+                            <label for="sun-azimuth-box">Direction</label>
+                            <input type="range" id="sun-azimuth-box" min="-180" max="180" value="40">
+                            <output id="sun-azimuth-box-value">40°</output>
+                        </div>
+                        <div class="slider-row">
+                            <label for="sun-elevation-box">Height</label>
+                            <input type="range" id="sun-elevation-box" min="28" max="85" value="52">
+                            <output id="sun-elevation-box-value">52°</output>
                         </div>
                         <div class="demo-row">
                             <div>
@@ -740,14 +751,14 @@
                             </div>
                         </div>
                         <div class="slider-row">
-                            <label for="sun-azimuth">Direction</label>
-                            <input type="range" id="sun-azimuth" min="-180" max="180" value="40">
-                            <output id="sun-azimuth-value">40°</output>
+                            <label for="sun-azimuth-hex">Direction</label>
+                            <input type="range" id="sun-azimuth-hex" min="-180" max="180" value="40">
+                            <output id="sun-azimuth-hex-value">40°</output>
                         </div>
                         <div class="slider-row">
-                            <label for="sun-elevation">Height</label>
-                            <input type="range" id="sun-elevation" min="28" max="85" value="52">
-                            <output id="sun-elevation-value">52°</output>
+                            <label for="sun-elevation-hex">Height</label>
+                            <input type="range" id="sun-elevation-hex" min="28" max="85" value="52">
+                            <output id="sun-elevation-hex-value">52°</output>
                         </div>
                     </div>
 
@@ -1362,8 +1373,6 @@
             return lowerHull.slice(0, -1).concat(upperHull.slice(0, -1));
         }
 
-        const azimuthInput = document.getElementById('sun-azimuth');
-        const elevationInput = document.getElementById('sun-elevation');
         const objectHeight = 10;
         const shadowOffsetFor = (azimuthDegrees, elevationDegrees) => {
             const groundLength = objectHeight / Math.tan(elevationDegrees * Math.PI / 180);
@@ -1382,7 +1391,7 @@
 
         // Its control: the target with the shadow cast by the starting sun, turned 180° about the prism's centre (6.1, 11.9),
         // which leaves the prism unchanged, and moved 13 to the right; the shadow now hangs from the top.
-        const startingHull = shadowHull(hexBottom, shadowOffsetFor(Number(azimuthInput.value), Number(elevationInput.value)));
+        const startingHull = shadowHull(hexBottom, shadowOffsetFor(Number(document.getElementById('sun-azimuth-hex').value), Number(document.getElementById('sun-elevation-hex').value)));
         const turnAndShift = ([x, y]) => [Number((2 * 6.1 + 13 - x).toFixed(4)), Number((2 * 11.9 - y).toFixed(4))];
         const hexControl = { parts: [
             { id: 'shadow', d: `M${startingHull.map(turnAndShift).join(' L')} L${turnAndShift(startingHull[0])}`, dots: startingHull.filter(point => !hexBottom.includes(point)).map(turnAndShift) },
@@ -1390,20 +1399,25 @@
         ] };
 
         const sunObjects = [
-            { sceneId: 'sun-scene-box', object: shadowPair.target.parts.find(part => part.id === 'box'), footprint: [[4, 18], [8, 18], [10, 16], [6, 16]], centre: [7, 12] },
-            { sceneId: 'sun-scene-hex', object: hexPrism, footprint: hexBottom, centre: [6.1, 11.9] }
+            { name: 'box', sceneId: 'sun-scene-box', object: shadowPair.target.parts.find(part => part.id === 'box'), footprint: [[4, 18], [8, 18], [10, 16], [6, 16]], centre: [7, 12] },
+            { name: 'hex', sceneId: 'sun-scene-hex', object: hexPrism, footprint: hexBottom, centre: [6.1, 11.9] }
         ];
         document.getElementById('sun-control-box').innerHTML = pictureSvg(shadowPair.control, 'parts');
         document.getElementById('sun-control-hex').innerHTML = pictureSvg(hexControl, 'parts');
 
-        function renderSun() {
-            document.getElementById('sun-azimuth-value').textContent = `${azimuthInput.value}°`;
-            document.getElementById('sun-elevation-value').textContent = `${elevationInput.value}°`;
-            const elevation = Number(elevationInput.value) * Math.PI / 180;
-            const shadowOffset = shadowOffsetFor(Number(azimuthInput.value), Number(elevationInput.value));
-            const offsetLength = Math.hypot(...shadowOffset) || 1;
+        // Each object has its own Direction and Height sliders.
+        sunObjects.forEach(sunObject => {
+            sunObject.azimuthInput = document.getElementById(`sun-azimuth-${sunObject.name}`);
+            sunObject.elevationInput = document.getElementById(`sun-elevation-${sunObject.name}`);
+        });
 
+        function renderSun() {
             sunObjects.forEach(sunObject => {
+                document.getElementById(`sun-azimuth-${sunObject.name}-value`).textContent = `${sunObject.azimuthInput.value}°`;
+                document.getElementById(`sun-elevation-${sunObject.name}-value`).textContent = `${sunObject.elevationInput.value}°`;
+                const elevation = Number(sunObject.elevationInput.value) * Math.PI / 180;
+                const shadowOffset = shadowOffsetFor(Number(sunObject.azimuthInput.value), Number(sunObject.elevationInput.value));
+                const offsetLength = Math.hypot(...shadowOffset) || 1;
                 const hull = shadowHull(sunObject.footprint, shadowOffset);
                 const castDots = hull.filter(point => !sunObject.footprint.includes(point));
                 const sunX = Math.min(23.5, Math.max(1.5, sunObject.centre[0] - 8 * shadowOffset[0] / offsetLength));
@@ -1420,8 +1434,28 @@
             });
         }
 
-        azimuthInput.addEventListener('input', renderSun);
-        elevationInput.addEventListener('input', renderSun);
+        sunObjects.forEach(sunObject => {
+            sunObject.azimuthInput.addEventListener('input', renderSun);
+            sunObject.elevationInput.addEventListener('input', renderSun);
+        });
+
+        // Sweep both suns twice around the sky while their height rises and falls.
+        document.getElementById('sun-sweep').addEventListener('click', () => {
+            const sweepStart = performance.now();
+            const sweepDuration = 4000;
+            const startAzimuths = sunObjects.map(sunObject => Number(sunObject.azimuthInput.value));
+            const sweepFrame = now => {
+                const progress = Math.min(1, (now - sweepStart) / sweepDuration);
+                sunObjects.forEach((sunObject, index) => {
+                    sunObject.azimuthInput.value = Math.round(((startAzimuths[index] + 180 + progress * 720) % 360) - 180);
+                    sunObject.elevationInput.value = Math.round(56 + 28 * Math.sin(progress * Math.PI * 3));
+                });
+                renderSun();
+                if (progress < 1) requestAnimationFrame(sweepFrame);
+            };
+            requestAnimationFrame(sweepFrame);
+        });
+
         renderSun();
 
 
