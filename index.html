@@ -687,7 +687,7 @@
                 <div class="slide-track" id="slide-track">
 
                     <div class="slide">
-                        <p>Our internal representations correspond to some kind of description of the world around us. To build a representation of an object, you can write a program that can reproduce that object pixel-by-pixel inside a physics engine — given a specific grammar, types of operators (and transformations), or underlying units of choice.</p>
+                        <p>Our internal representations correspond to an efficient description of the world around us. To build a representation of an object, you can write a program that can reproduce that object pixel-by-pixel inside a physics engine — given a specific grammar, types of operators (and transformations), or underlying units of choice.</p>
                         <p class="pull-question">But what is the <em>real</em> grammar for that program inside your mind?</p>
                         <p>We can reverse-engineer the building blocks of internal representations by considering some of their symptoms — e.g., the description length of the underlying generative program.</p>
                         <p class="slide-hint">Swipe, scroll sideways, or use the arrows →</p>
@@ -702,7 +702,7 @@
                     <div class="slide">
                         <p>A decades-long tradition in cognitive science has proposed that efficient systems (such as our mind, under some definition) build the simplest (i.e., shortest in description length) internal representations corresponding to a given stimulus, and make choices that maximise for simplicity and penalize for computational cost — and this assumption has shaped the way we think about vision, but also language, action, reasoning, and social cognition.</p>
                         <p><strong class="emphasis">But the "simplicity" of a representation depends on the chosen grammar — as some representations can be "more complex" under some grammatical assumptions, and far "less complex" under others.</strong></p>
-                        <p>In vision, this framework has been operating under the implicit assumption that generative programs compute over things like line traversals and object silhouettes. But perception doesn't care about pixels or lines, but rather cares about deep latent structures in the world.</p>
+                        <p>In vision, this framework has been operating under the implicit assumption that generative programs compute over things like line traversals and objects silhouettes. But perception doesn't care about pixels or lines, but rather cares about deep latent structures in the world.</p>
                     </div>
 
                     <div class="slide">
@@ -717,16 +717,26 @@
 
                     <div class="slide">
                         <p><strong class="emphasis">Why “world models”, and not objects?</strong></p>
-                        <p>Object-based percepts are rooted in familiarity (how much does something look like something that we’ve seen in the real world), which doesn’t necessarily have anything to do with the world model — world models make assumptions about how the world works, quantifiable through transformations over objects — without any a-priori commitments to what those objects are.</p>
-                        <p>Move the sun and the shadow on the left follows. Then try to produce the shadow on the right.</p>
+                        <p>Object-based percepts are rooted in familiarity (how much does something look like something that I’ve seen in the real world), which doesn’t necessarily have anything to do with the world model — world models make assumptions about how the world works, quantifiable through transformations over objects — without any a-priori commitments to what those objects are.</p>
+                        <p>Move the sun and the shadow on the left follows, regardless of what the object is.</p>
                         <div class="demo-row">
                             <div>
-                                <div class="stim-card" id="sun-scene"></div>
-                                <span class="stim-label consistent">Cast by your sun</span>
+                                <div class="stim-card" id="sun-scene-box"></div>
+                                <span class="stim-label consistent">world-consistent</span>
                             </div>
                             <div>
-                                <div class="stim-card" id="sun-target"></div>
-                                <span class="stim-label violating">Can you make this one?</span>
+                                <div class="stim-card" id="sun-control-box"></div>
+                                <span class="stim-label violating">world-violating</span>
+                            </div>
+                        </div>
+                        <div class="demo-row">
+                            <div>
+                                <div class="stim-card" id="sun-scene-hex"></div>
+                                <span class="stim-label consistent">world-consistent</span>
+                            </div>
+                            <div>
+                                <div class="stim-card" id="sun-control-hex"></div>
+                                <span class="stim-label violating">world-violating</span>
                             </div>
                         </div>
                         <div class="slider-row">
@@ -739,8 +749,6 @@
                             <input type="range" id="sun-elevation" min="28" max="85" value="52">
                             <output id="sun-elevation-value">52°</output>
                         </div>
-                        <div class="trial-actions"><button class="pill primary" id="sun-sweep">Search every sun position</button></div>
-                        <p class="verdict" id="sun-verdict">However you set the sun, a shadow starts where the box meets the ground. The one on the right hangs from the top of the box, so no light can cast it.</p>
                     </div>
 
                 </div>
@@ -881,7 +889,7 @@
                 control: { parts: [
                     { id: 'container', d: 'M11,7 L6,7 L7,12 L8,17 L18,17 L19,12 L20,7 L15,7', dots: [[11,7],[6,7],[7,12],[8,17],[13,17],[18,17],[19,12],[20,7],[15,7]] },
                     { id: 'lid', d: 'M11.5,5 L15,7', dots: [[11.5,5],[15,7]] },
-                    { id: 'block', d: 'M19.6,9 L17.64,8.61 L17.24,10.61 L19.2,11', fullD: 'M19.6,9 L17.64,8.61 L17.24,10.61 L19.2,11 L19.6,9', dots: [[19.6,9],[17.64,8.61],[17.24,10.61],[19.2,11]] }
+                    { id: 'block', d: 'M19.6,9 L17.6388386,8.6077677 L17.2466063,10.5689291 L19.2077677,10.9611614', fullD: 'M19.6,9 L17.6388386,8.6077677 L17.2466063,10.5689291 L19.2077677,10.9611614 L19.6,9', dots: [[19.6,9],[17.6388386,8.6077677],[17.2466063,10.5689291],[19.2077677,10.9611614]] }
                 ] },
                 story: [
                     { part: 'lid', frames: [{ transform: 'rotate(-29.74deg)' }, { transform: 'rotate(75deg)', offset: 0.2 }, { transform: 'rotate(75deg)', offset: 0.8 }, { transform: 'rotate(0deg)' }], origin: '15px 7px', delay: 300, duration: 3200, easing: 'ease-in-out' },
@@ -954,6 +962,33 @@
             }
         ];
 
+        // Exact controls, derived from their targets so the two line traversals cost the same.
+        // Indent: the bulge is the dent reflected across the triangle's edge (same segment lengths, mirrored turns).
+        const indentPair = stimulusPairs.find(pair => pair.name === 'Indent');
+        const edgeStart = [10.1, 18.1];
+        const edgeEnd = [16.1, 7.07];
+        const dentPoints = [[11, 16.4], [12.7, 16.4], [14.2, 15], [14.2, 13.3], [13.21, 12.39]];
+        const edgeDirection = [edgeEnd[0] - edgeStart[0], edgeEnd[1] - edgeStart[1]];
+        const edgeLengthSquared = edgeDirection[0] ** 2 + edgeDirection[1] ** 2;
+        const footOnEdge = ([x, y]) => {
+            const along = ((x - edgeStart[0]) * edgeDirection[0] + (y - edgeStart[1]) * edgeDirection[1]) / edgeLengthSquared;
+            return [edgeStart[0] + along * edgeDirection[0], edgeStart[1] + along * edgeDirection[1]];
+        };
+        // The dent's two ends sit exactly on the edge; its inner corners are reflected to make the bulge.
+        const exactDentPoints = dentPoints.map((point, index) => index === 0 || index === dentPoints.length - 1 ? footOnEdge(point) : point);
+        const bulgePoints = exactDentPoints.map(point => { const foot = footOnEdge(point); return [2 * foot[0] - point[0], 2 * foot[1] - point[1]]; });
+        indentPair.target.parts.find(part => part.id === 'wedge').d = `M${edgeStart} ${exactDentPoints.map(point => `L${point}`).join(' ')} L${edgeEnd} L22.1,18.1 L${edgeStart}`;
+        indentPair.control.parts.find(part => part.id === 'wedge').d = `M${edgeStart} ${bulgePoints.map(point => `L${point}`).join(' ')} L${edgeEnd} L22.1,18.1 L${edgeStart}`;
+
+        // Shadow: the control is the whole target turned 180° about the box's centre (7, 12) and moved 11 to the right.
+        // The box is unchanged by that turn, while its shadow now hangs from the top; the pictures differ only by a rigid motion.
+        const shadowPair = stimulusPairs.find(pair => pair.name === 'Shadow');
+        shadowPair.control = { parts: shadowPair.target.parts.map(part => ({
+            id: part.id,
+            d: part.d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${25 - x},${24 - y}`),
+            dots: part.dots.map(([x, y]) => [25 - x, 24 - y])
+        })) };
+
         const svgNamespace = 'http://www.w3.org/2000/svg';
         const inkAttributes = 'fill="none" stroke="#000" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"';
         let svgPatternCount = 0;
@@ -972,7 +1007,21 @@
                     cursor = end;
                 });
             });
-            return strokes;
+            // A straight stroke with another stroke's endpoint lying inside it (a T-junction, e.g. where a block sits
+            // on a floor or wall) is split there, so a traversal can turn off at that point.
+            const endpoints = strokes.flatMap(stroke => [stroke.from, stroke.to]);
+            return strokes.flatMap(stroke => {
+                if (stroke.kind !== 'line') return [stroke];
+                const direction = [stroke.to[0] - stroke.from[0], stroke.to[1] - stroke.from[1]];
+                const lengthSquared = direction[0] ** 2 + direction[1] ** 2;
+                const cuts = endpoints
+                    .map(point => ({ point, along: ((point[0] - stroke.from[0]) * direction[0] + (point[1] - stroke.from[1]) * direction[1]) / lengthSquared, offLine: Math.abs((point[0] - stroke.from[0]) * direction[1] - (point[1] - stroke.from[1]) * direction[0]) / Math.sqrt(lengthSquared) }))
+                    .filter(cut => cut.offLine < 1e-5 && cut.along > 1e-6 && cut.along < 1 - 1e-6)
+                    .sort((a, b) => a.along - b.along)
+                    .filter((cut, index, list) => index === 0 || cut.along - list[index - 1].along > 1e-6);
+                const corners = [stroke.from, ...cuts.map(cut => cut.point), stroke.to];
+                return corners.slice(1).map((corner, index) => ({ ...stroke, from: corners[index], to: corner }));
+            });
         }
 
         // mode: 'parts' draws the picture grouped for animation; 'dots' draws only the grid and vertex dots.
@@ -1006,7 +1055,7 @@
         function shortestTurtleProgram(picture) {
             if (turtleProgramCache.has(picture)) return turtleProgramCache.get(picture);
             const formatNumber = value => String(Number(value.toFixed(2)));
-            const normalizeDegrees = degrees => { const wrapped = ((degrees % 360) + 360) % 360; return Math.round((wrapped > 180 ? wrapped - 360 : wrapped) * 100) / 100; };
+            const normalizeDegrees = degrees => { const wrapped = ((degrees % 360) + 360) % 360; return wrapped > 180 ? wrapped - 360 : wrapped; };
             const headingOf = ([dx, dy]) => normalizeDegrees(Math.atan2(-dy, dx) * 180 / Math.PI);
             const samePoint = (p, q) => Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6;
             const sameHeading = (a, b) => Math.abs(normalizeDegrees(a - b)) < 0.05;
@@ -1033,17 +1082,18 @@
                 return { isArc: true, start, end, startHeading: headingOf(tangentAt(start)), endHeading: headingOf(tangentAt(end)), length: Math.PI * stroke.radius, radius: stroke.radius, turnDegrees: clockwise ? -180 : 180, samples };
             }));
 
-            // Commands needed after finishing one oriented stroke to finish the next.
+            // Commands needed after finishing one oriented stroke to finish the next, scaled by 32 so that a pen-up move
+            // adds 1: among programs with the fewest commands, the one with the fewest pen-up moves wins.
             const orientedCount = orientedStrokes.length;
             const transitionCost = new Int16Array(orientedCount * orientedCount);
             orientedStrokes.forEach((previous, previousIndex) => orientedStrokes.forEach((next, nextIndex) => {
                 let cost;
                 if (samePoint(previous.end, next.start)) {
                     const aligned = sameHeading(previous.endHeading, next.startHeading);
-                    cost = aligned ? (previous.isArc || next.isArc ? 1 : 0) : 2;
+                    cost = 32 * (aligned ? (previous.isArc || next.isArc ? 1 : 0) : 2);
                 } else {
                     const travelHeading = headingOf([next.start[0] - previous.end[0], next.start[1] - previous.end[1]]);
-                    cost = (sameHeading(travelHeading, previous.endHeading) ? 0 : 1) + 1 + (sameHeading(travelHeading, next.startHeading) ? 0 : 1) + 1;
+                    cost = 32 * ((sameHeading(travelHeading, previous.endHeading) ? 0 : 1) + 1 + (sameHeading(travelHeading, next.startHeading) ? 0 : 1) + 1) + 1;
                 }
                 transitionCost[previousIndex * orientedCount + nextIndex] = cost;
             }));
@@ -1053,7 +1103,7 @@
             const unreached = 32767;
             const bestCost = new Int16Array((allDrawn + 1) * orientedCount).fill(unreached);
             const cameFrom = new Int32Array((allDrawn + 1) * orientedCount).fill(-1);
-            orientedStrokes.forEach((_, index) => { bestCost[(1 << (index >> 1)) * orientedCount + index] = 1; });
+            orientedStrokes.forEach((_, index) => { bestCost[(1 << (index >> 1)) * orientedCount + index] = 32; });
             for (let drawn = 1; drawn <= allDrawn; drawn++) {
                 for (let last = 0; last < orientedCount; last++) {
                     const cost = bestCost[drawn * orientedCount + last];
@@ -1079,7 +1129,7 @@
             const pushDraw = stroke => commands.push(stroke.isArc
                 ? { kind: 'draw', isArc: true, text: `arc(${formatNumber(stroke.radius)}, ${stroke.turnDegrees}°)`, samples: stroke.samples }
                 : { kind: 'draw', isArc: false, length: stroke.length, text: `draw(${formatNumber(stroke.length)})`, samples: stroke.samples });
-            const pushTurn = target => { const by = normalizeDegrees(target - heading); if (Math.abs(by) >= 0.05) commands.push({ kind: 'turn', by, text: `turn(${by > 0 ? '+' : ''}${formatNumber(by)}°)` }); heading = target; };
+            const pushTurn = target => { const by = Math.abs(normalizeDegrees(target - heading)) > 179.995 ? 180 : normalizeDegrees(target - heading); if (Math.abs(by) >= 0.05) commands.push({ kind: 'turn', by, text: `turn(${by > 0 ? '+' : ''}${formatNumber(by)}°)` }); heading = target; };
             pushDraw(first);
             heading = first.endHeading;
             order.slice(1).forEach((stroke, index) => {
@@ -1258,7 +1308,7 @@
                 const turtlePrograms = columns.map(column => shortestTurtleProgram(column.picture));
                 const strokeCounts = columns.map(column => strokesOf(column.picture).length);
                 explorerView.innerHTML = `<div class="demo-row">${columns.map((column, columnIndex) => {
-                    const strokeListing = strokesOf(column.picture).map(stroke => `<li>${stroke.kind} (${stroke.from.join(', ')}) → (${stroke.to.join(', ')})</li>`).join('');
+                    const strokeListing = strokesOf(column.picture).map(stroke => `<li>${stroke.kind} (${stroke.from.map(value => Number(value.toFixed(2))).join(', ')}) → (${stroke.to.map(value => Number(value.toFixed(2))).join(', ')})</li>`).join('');
                     const turtleListing = turtlePrograms[columnIndex].commands.map(command => `<li data-command>${command.text}</li>`).join('');
                     return `<div data-column="${column.title}">
                         <div class="stim-card">${pictureSvg(column.picture, 'dots')}</div>
@@ -1293,73 +1343,85 @@
         }
 
 
-        // Move the sun: the shadow is the convex hull of the box's footprint and that footprint
-        // shifted along the ground by the light direction, scaled by box height / tan(sun height).
+        // Move the sun: an object's shadow is the convex hull of its footprint and that footprint shifted along the ground
+        // by the light direction, scaled by the object's height / tan(sun height).
         // Ground coordinates use the drawing's oblique axes: x is (1, 0), depth is (1, -1).
-        const shadowPair = stimulusPairs.find(pair => pair.name === 'Shadow');
-        const boxPart = shadowPair.target.parts.find(part => part.id === 'box');
-        const boxFootprint = [[4, 18], [8, 18], [10, 16], [6, 16]];
-        const boxHeight = 10;
-        const azimuthInput = document.getElementById('sun-azimuth');
-        const elevationInput = document.getElementById('sun-elevation');
-        document.getElementById('sun-target').innerHTML = pictureSvg(shadowPair.control, 'parts');
-
-        function renderSun() {
-            const azimuth = Number(azimuthInput.value) * Math.PI / 180;
-            const elevation = Number(elevationInput.value) * Math.PI / 180;
-            document.getElementById('sun-azimuth-value').textContent = `${azimuthInput.value}°`;
-            document.getElementById('sun-elevation-value').textContent = `${elevationInput.value}°`;
-
-            const groundLength = boxHeight / Math.tan(elevation);
-            const shadowOffset = [groundLength * (Math.cos(azimuth) + Math.sin(azimuth)), -groundLength * Math.sin(azimuth)];
-            const castCorners = boxFootprint.map(([x, y]) => [x + shadowOffset[0], y + shadowOffset[1]]);
-            const sortedPoints = [...boxFootprint, ...castCorners].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+        function shadowHull(footprint, shadowOffset) {
+            const points = [...footprint, ...footprint.map(([x, y]) => [x + shadowOffset[0], y + shadowOffset[1]])].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
             const turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
             const lowerHull = [];
             const upperHull = [];
-            sortedPoints.forEach(point => {
+            points.forEach(point => {
                 while (lowerHull.length >= 2 && turn(lowerHull[lowerHull.length - 2], lowerHull[lowerHull.length - 1], point) <= 0) lowerHull.pop();
                 lowerHull.push(point);
             });
-            [...sortedPoints].reverse().forEach(point => {
+            [...points].reverse().forEach(point => {
                 while (upperHull.length >= 2 && turn(upperHull[upperHull.length - 2], upperHull[upperHull.length - 1], point) <= 0) upperHull.pop();
                 upperHull.push(point);
             });
-            const hull = lowerHull.slice(0, -1).concat(upperHull.slice(0, -1));
-            const castDots = hull.filter(point => castCorners.includes(point));
+            return lowerHull.slice(0, -1).concat(upperHull.slice(0, -1));
+        }
 
+        const azimuthInput = document.getElementById('sun-azimuth');
+        const elevationInput = document.getElementById('sun-elevation');
+        const objectHeight = 10;
+        const shadowOffsetFor = (azimuthDegrees, elevationDegrees) => {
+            const groundLength = objectHeight / Math.tan(elevationDegrees * Math.PI / 180);
+            const azimuth = azimuthDegrees * Math.PI / 180;
+            return [groundLength * (Math.cos(azimuth) + Math.sin(azimuth)), -groundLength * Math.sin(azimuth)];
+        };
+
+        // The hexagonal prism: a centrally symmetric hexagon on top, the same hexagon 10 below, and six vertical edges.
+        const hexTop = [[2.3, 7.9], [3.55, 6.2], [7.3, 5.1], [9.9, 5.9], [8.65, 7.6], [4.9, 8.7]];
+        const hexBottom = hexTop.map(([x, y]) => [x, y + objectHeight]);
+        const hexPrism = {
+            id: 'object',
+            d: `M${hexTop.join(' L')} L${hexTop[0]} M${hexBottom.join(' L')} L${hexBottom[0]} ${hexTop.map((point, index) => `M${point} L${hexBottom[index]}`).join(' ')}`,
+            dots: [...hexTop, ...hexBottom]
+        };
+
+        // Its control: the target with the shadow cast by the starting sun, turned 180° about the prism's centre (6.1, 11.9),
+        // which leaves the prism unchanged, and moved 13 to the right; the shadow now hangs from the top.
+        const startingHull = shadowHull(hexBottom, shadowOffsetFor(Number(azimuthInput.value), Number(elevationInput.value)));
+        const turnAndShift = ([x, y]) => [Number((2 * 6.1 + 13 - x).toFixed(4)), Number((2 * 11.9 - y).toFixed(4))];
+        const hexControl = { parts: [
+            { id: 'shadow', d: `M${startingHull.map(turnAndShift).join(' L')} L${turnAndShift(startingHull[0])}`, dots: startingHull.filter(point => !hexBottom.includes(point)).map(turnAndShift) },
+            { id: 'object', d: hexPrism.d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => turnAndShift([Number(x), Number(y)]).join(',')), dots: hexPrism.dots.map(turnAndShift) }
+        ] };
+
+        const sunObjects = [
+            { sceneId: 'sun-scene-box', object: shadowPair.target.parts.find(part => part.id === 'box'), footprint: [[4, 18], [8, 18], [10, 16], [6, 16]], centre: [7, 12] },
+            { sceneId: 'sun-scene-hex', object: hexPrism, footprint: hexBottom, centre: [6.1, 11.9] }
+        ];
+        document.getElementById('sun-control-box').innerHTML = pictureSvg(shadowPair.control, 'parts');
+        document.getElementById('sun-control-hex').innerHTML = pictureSvg(hexControl, 'parts');
+
+        function renderSun() {
+            document.getElementById('sun-azimuth-value').textContent = `${azimuthInput.value}°`;
+            document.getElementById('sun-elevation-value').textContent = `${elevationInput.value}°`;
+            const elevation = Number(elevationInput.value) * Math.PI / 180;
+            const shadowOffset = shadowOffsetFor(Number(azimuthInput.value), Number(elevationInput.value));
             const offsetLength = Math.hypot(...shadowOffset) || 1;
-            const sunX = Math.min(23.5, Math.max(1.5, 7 - 8 * shadowOffset[0] / offsetLength));
-            const sunY = Math.min(23.5, Math.max(1.5, 9 - 6 * shadowOffset[1] / offsetLength - (1 - elevation / (Math.PI / 2)) * 4));
-            const sunRays = Array.from({ length: 8 }, (_, index) => {
-                const angle = index * Math.PI / 4;
-                return `<line x1="${sunX + Math.cos(angle) * 1.1}" y1="${sunY + Math.sin(angle) * 1.1}" x2="${sunX + Math.cos(angle) * 1.6}" y2="${sunY + Math.sin(angle) * 1.6}" stroke="#b45309" stroke-width="0.22" stroke-linecap="round"/>`;
-            }).join('');
 
-            const scenePicture = { parts: [
-                { id: 'shadow', d: `M${hull.map(point => point.map(value => value.toFixed(2)).join(',')).join(' L')} Z`, dots: castDots },
-                boxPart
-            ] };
-            document.getElementById('sun-scene').innerHTML = pictureSvg(scenePicture, 'parts').replace('</svg>', `<g aria-hidden="true"><circle cx="${sunX}" cy="${sunY}" r="0.8" fill="#f59e0b"/>${sunRays}</g></svg>`);
+            sunObjects.forEach(sunObject => {
+                const hull = shadowHull(sunObject.footprint, shadowOffset);
+                const castDots = hull.filter(point => !sunObject.footprint.includes(point));
+                const sunX = Math.min(23.5, Math.max(1.5, sunObject.centre[0] - 8 * shadowOffset[0] / offsetLength));
+                const sunY = Math.min(23.5, Math.max(1.5, sunObject.centre[1] - 3 - 6 * shadowOffset[1] / offsetLength - (1 - elevation / (Math.PI / 2)) * 4));
+                const sunRays = Array.from({ length: 8 }, (_, index) => {
+                    const angle = index * Math.PI / 4;
+                    return `<line x1="${sunX + Math.cos(angle) * 1.1}" y1="${sunY + Math.sin(angle) * 1.1}" x2="${sunX + Math.cos(angle) * 1.6}" y2="${sunY + Math.sin(angle) * 1.6}" stroke="#b45309" stroke-width="0.22" stroke-linecap="round"/>`;
+                }).join('');
+                const scenePicture = { parts: [
+                    { id: 'shadow', d: `M${hull.map(point => point.map(value => value.toFixed(2)).join(',')).join(' L')} Z`, dots: castDots },
+                    sunObject.object
+                ] };
+                document.getElementById(sunObject.sceneId).innerHTML = pictureSvg(scenePicture, 'parts').replace('</svg>', `<g aria-hidden="true"><circle cx="${sunX}" cy="${sunY}" r="0.8" fill="#f59e0b"/>${sunRays}</g></svg>`);
+            });
         }
 
         azimuthInput.addEventListener('input', renderSun);
         elevationInput.addEventListener('input', renderSun);
-        document.getElementById('sun-sweep').addEventListener('click', () => {
-            const sweepStart = performance.now();
-            const sweepDuration = 4000;
-            const startAzimuth = Number(azimuthInput.value);
-            const sweepFrame = now => {
-                const progress = Math.min(1, (now - sweepStart) / sweepDuration);
-                azimuthInput.value = Math.round(((startAzimuth + 180 + progress * 720) % 360) - 180);
-                elevationInput.value = Math.round(56 + 28 * Math.sin(progress * Math.PI * 3));
-                renderSun();
-                if (progress < 1) requestAnimationFrame(sweepFrame);
-                else document.getElementById('sun-verdict').textContent = 'Every direction and every height tried: the shadow always grows from the base. None of them reaches the shadow on the right.';
-            };
-            requestAnimationFrame(sweepFrame);
-        });
-
         renderSun();
 
 
