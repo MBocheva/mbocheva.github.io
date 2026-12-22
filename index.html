@@ -137,6 +137,14 @@
             border: 1px solid rgba(247, 243, 232, 0.4);
             transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1), background-color 0.2s, border-color 0.2s, box-shadow 0.25s;
         }
+        /* Four page buttons in two rows of two, which leaves room for the orb between them and the name */
+        .page-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, auto);
+            gap: 0.45rem;
+            transform: translateY(-0.9rem);   /* the two rows are taller than one, so lift them clear of the panel */
+        }
+        .page-buttons .nav-link { text-align: center; }
         .nav-link:hover {
             transform: scale(1.07);
             border-color: var(--header-text);
@@ -566,6 +574,34 @@
         .constraint-thumb svg { display: block; width: 100%; height: auto; }
         .constraint-thumb span { display: block; padding-top: 0.2rem; }
 
+        /* Miscellaneous: paintings two at a time on a sideways-scrolling strip */
+        .painting-track {
+            display: flex;
+            gap: 1.25rem;
+            margin-top: 1rem;
+            padding: 0.75rem 0;      /* room for the paintings' shadows, which the strip would otherwise clip */
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+        }
+        .painting-track::-webkit-scrollbar { display: none; }
+        .painting {
+            flex: 0 0 calc((100% - 1.25rem) / 2);
+            height: 28rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: start;
+        }
+        .painting img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 0.25rem;
+            box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.18);
+        }
+
         /* =============================================================
            MOBILE: touch devices only (< 760px AND a coarse
            pointer). A narrow desktop window keeps the 760px
@@ -628,6 +664,9 @@
                 margin-bottom: 1.5rem;
             }
 
+            /* One painting at a time on phones */
+            .painting { flex-basis: 100%; height: 24rem; }
+
             /* Demo pairs stay side by side */
             .demo-row { gap: 0.6rem; }
         }
@@ -650,10 +689,11 @@
         <img src="particles.gif" alt="" class="orb">
         <nav class="layout-column">
             <div class="text-3xl font-bold">Michaela Bocheva</div>
-            <div class="flex" style="gap: 0.45rem">
+            <div class="page-buttons">
                 <a href="javascript:void(0)" class="nav-link active-nav-link" onclick="showPage('home')">Home</a>
                 <a href="javascript:void(0)" class="nav-link" onclick="showPage('research')">Research</a>
                 <a href="javascript:void(0)" class="nav-link" onclick="showPage('publications')">Publications</a>
+                <a href="javascript:void(0)" class="nav-link" onclick="showPage('miscellaneous')">Miscellaneous</a>
             </div>
         </nav>
     </header>
@@ -797,6 +837,37 @@
             </div>
         </section>
 
+        <section id="miscellaneous" class="page-content section layout-column hidden">
+            <p class="home-text">In my spare time, I like to paint. Here is some of my work over the years.</p>
+            <div class="painting-track" id="painting-track">
+                    <a class="painting" href="1.jpg" target="_blank"><img src="1.jpg" alt="Painting 1" loading="lazy"></a>
+                    <a class="painting" href="2.jpg" target="_blank"><img src="2.jpg" alt="Painting 2" loading="lazy"></a>
+                    <a class="painting" href="3.jpg" target="_blank"><img src="3.jpg" alt="Painting 3" loading="lazy"></a>
+                    <a class="painting" href="4.jpg" target="_blank"><img src="4.jpg" alt="Painting 4" loading="lazy"></a>
+                    <a class="painting" href="5.jpg" target="_blank"><img src="5.jpg" alt="Painting 5" loading="lazy"></a>
+                    <a class="painting" href="6.jpg" target="_blank"><img src="6.jpg" alt="Painting 6" loading="lazy"></a>
+                    <a class="painting" href="7.jpg" target="_blank"><img src="7.jpg" alt="Painting 7" loading="lazy"></a>
+                    <a class="painting" href="8.jpg" target="_blank"><img src="8.jpg" alt="Painting 8" loading="lazy"></a>
+                    <a class="painting" href="9.jpg" target="_blank"><img src="9.jpg" alt="Painting 9" loading="lazy"></a>
+                    <a class="painting" href="10.jpg" target="_blank"><img src="10.jpg" alt="Painting 10" loading="lazy"></a>
+                    <a class="painting" href="11.jpg" target="_blank"><img src="11.jpg" alt="Painting 11" loading="lazy"></a>
+                    <a class="painting" href="12.jpg" target="_blank"><img src="12.jpg" alt="Painting 12" loading="lazy"></a>
+                    <a class="painting" href="13.jpg" target="_blank"><img src="13.jpg" alt="Painting 13" loading="lazy"></a>
+                    <a class="painting" href="14.jpg" target="_blank"><img src="14.jpg" alt="Painting 14" loading="lazy"></a>
+                    <a class="painting" href="15.jpg" target="_blank"><img src="15.jpg" alt="Painting 15" loading="lazy"></a>
+                    <a class="painting" href="16.jpg" target="_blank"><img src="16.jpg" alt="Painting 16" loading="lazy"></a>
+                    <a class="painting" href="17.jpg" target="_blank"><img src="17.jpg" alt="Painting 17" loading="lazy"></a>
+                    <a class="painting" href="18.jpg" target="_blank"><img src="18.jpg" alt="Painting 18" loading="lazy"></a>
+            </div>
+            <div class="slide-nav">
+                <div class="slide-nav-inner">
+                    <button class="slide-arrow" id="painting-previous" aria-label="Previous paintings">←</button>
+                    <div class="slide-dots" id="painting-dots"></div>
+                    <button class="slide-arrow" id="painting-next" aria-label="Next paintings">→</button>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <footer class="footer">
@@ -828,7 +899,7 @@
             const orb = document.querySelector('.orb');
             const header = document.querySelector('.header-nav').getBoundingClientRect();
             const nameRight = document.querySelector('.header-nav .text-3xl').getBoundingClientRect().right;
-            const buttonsLeft = document.querySelector('.header-nav nav > .flex').getBoundingClientRect().left;
+            const buttonsLeft = document.querySelector('.header-nav .page-buttons').getBoundingClientRect().left;
             const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
             orb.style.left = `${(nameRight + buttonsLeft) / 2 - header.left}px`;
             orb.style.width = `${Math.min(20 * rootFontSize, buttonsLeft - nameRight - 0.5 * rootFontSize)}px`;
@@ -1457,6 +1528,46 @@
         });
 
         renderSun();
+
+
+        // Miscellaneous: the paintings strip scrolls one page (two paintings, or one on phones) per arrow press,
+        // with one dot per page.
+        const paintingTrack = document.getElementById('painting-track');
+        const paintingDots = document.getElementById('painting-dots');
+        const paintingPrevious = document.getElementById('painting-previous');
+        const paintingNext = document.getElementById('painting-next');
+        let currentPaintingPage = 0;
+
+        function syncPaintings() {
+            if (!paintingTrack.clientWidth) return;
+            const pageWidth = paintingTrack.clientWidth + parseFloat(getComputedStyle(paintingTrack).columnGap);
+            const pageCount = Math.ceil((paintingTrack.scrollWidth + 1) / pageWidth);
+            if (paintingDots.children.length !== pageCount) {
+                paintingDots.innerHTML = '';
+                for (let page = 0; page < pageCount; page++) {
+                    const dot = document.createElement('button');
+                    dot.setAttribute('aria-label', `Paintings page ${page + 1}`);
+                    dot.addEventListener('click', () => paintingTrack.scrollTo({ left: page * pageWidth }));
+                    paintingDots.appendChild(dot);
+                }
+            }
+            const atEnd = paintingTrack.scrollLeft + paintingTrack.clientWidth >= paintingTrack.scrollWidth - 2;
+            currentPaintingPage = atEnd ? pageCount - 1 : Math.round(paintingTrack.scrollLeft / pageWidth);
+            [...paintingDots.children].forEach((dot, index) => dot.classList.toggle('active', index === currentPaintingPage));
+            paintingPrevious.disabled = currentPaintingPage === 0;
+            paintingNext.disabled = currentPaintingPage === pageCount - 1;
+        }
+
+        paintingPrevious.addEventListener('click', () => paintingTrack.scrollBy({ left: -(paintingTrack.clientWidth + parseFloat(getComputedStyle(paintingTrack).columnGap)) }));
+        paintingNext.addEventListener('click', () => paintingTrack.scrollBy({ left: paintingTrack.clientWidth + parseFloat(getComputedStyle(paintingTrack).columnGap) }));
+        paintingTrack.addEventListener('scroll', () => { clearTimeout(paintingTrack.settleTimer); paintingTrack.settleTimer = setTimeout(syncPaintings, 80); });
+        new ResizeObserver(syncPaintings).observe(paintingTrack);
+        document.addEventListener('keydown', event => {
+            const miscellaneousVisible = !document.getElementById('miscellaneous').classList.contains('hidden');
+            if (!miscellaneousVisible) return;
+            if (event.key === 'ArrowRight' && !paintingNext.disabled) paintingNext.click();
+            if (event.key === 'ArrowLeft' && !paintingPrevious.disabled) paintingPrevious.click();
+        });
 
 
         // Slides: native sideways scrolling (swipe, trackpad, or shift-scroll), plus arrows, dots and arrow keys.
